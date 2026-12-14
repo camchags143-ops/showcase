@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fourground Menswear</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap">
+<style>
+/* VOICE a confident sportswear shop, easy to browse
+   IDEA a real shop window: people wearing the clothes do the selling
+   PICTURE four photographs edge to edge, each a way into the store
+   COLOUR white, near-black, track red, sand, fairway green, court blue
+   TYPE Archivo expanded for names, Archivo for text
+   LAYOUT short title, then the four fields edge to edge; two by two on a phone */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#151617);--ink:light-dark(#17191b,#f1f1ee);--soft:light-dark(#5a5f63,#b3b7ba);--line:light-dark(#d9dbdc,#3a3d40);--panel:light-dark(#f1f2f2,#202224)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,Helvetica,Arial,sans-serif;overflow-x:clip}
+.athletic{--d:#c5402a;--dk:#a93320;--on:#fff}
+.chill{--d:#dfc48f;--dk:#cdae73;--on:#17191b}
+.club{--d:#2f7048;--dk:#265d3b;--on:#fff}
+.shoes{--d:#2a5da8;--dk:#214c8c;--on:#fff}
+h1,h2,h3,p{margin:0}
+h1,h2{font-weight:700;font-stretch:118%;line-height:1.06;letter-spacing:-.02em;text-wrap:balance}
+h1{font-size:clamp(32px,4.2vw,50px)}
+h2{font-size:clamp(25px,2.8vw,34px)}
+h3{font-size:16px;font-weight:600;line-height:1.3}
+a{color:inherit}
+svg{display:block}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #2a7de1;outline-offset:2px}
+main:focus{outline:0}
+.band{padding:clamp(32px,4.5vw,68px) max(4vw,16px)}
+.in{max-width:1320px;margin-inline:auto}
+.soft{color:var(--soft)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 26px;border:0;border-radius:4px;background:var(--ink);color:var(--bg);font-weight:600;text-decoration:none}
+.btn:hover{opacity:.86}
+.btn.line{background:none;color:inherit;box-shadow:inset 0 0 0 1.5px currentColor}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;gap:clamp(12px,2.4vw,34px);min-height:68px;padding-inline:max(4vw,16px)}
+.logo{font-size:22px;font-weight:800;font-stretch:125%;letter-spacing:-.03em;text-decoration:none;margin-right:auto}
+.bar a:not(.logo),#menu a{text-decoration:none;font-weight:500}
+.bar nav{display:flex;gap:clamp(14px,2.2vw,32px)}
+.bar nav a,.bar .tool{display:inline-flex;align-items:center;min-height:44px;border-bottom:3px solid transparent;border-top:3px solid transparent}
+.bar a:hover{border-bottom-color:var(--line)}
+.bar a[aria-current]{border-bottom-color:var(--d,var(--ink))}
+.count{display:inline-grid;place-items:center;min-width:24px;height:24px;margin-left:7px;padding:0 6px;border-radius:12px;background:#c5402a;color:#fff;font-size:14px;font-weight:700}
+#mb{display:none;min-height:44px;padding:0 14px;border:1.5px solid var(--ink);border-radius:4px;background:none;font-weight:600}
+#menu{display:none}
+.fields{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.field{display:flex;flex-direction:column;background:var(--d);color:var(--on);text-decoration:none}
+.field img{display:block;width:100%;aspect-ratio:4/5;max-height:560px;object-fit:cover;object-position:50% 25%;transition:filter .3s}
+.field:hover img{filter:brightness(1.08)}
+.cap{position:relative;display:block;flex:1;padding:16px clamp(12px,1.6vw,26px) 22px;background:var(--dk)}
+.cap b{display:block;font-size:clamp(20px,2vw,28px);font-stretch:118%;letter-spacing:-.02em;line-height:1.15}
+.cap span{font-size:15px}
+.lead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px 48px;padding:clamp(22px,2.8vw,38px) max(4vw,16px)}
+.lead h1{max-width:20em}
+.lead p{max-width:26em}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px 24px;margin-bottom:26px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:34px clamp(12px,1.6vw,24px)}
+.card{text-decoration:none;display:block}
+.pic{display:block;overflow:hidden;border-radius:4px;background:var(--panel)}
+.pic img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover;object-position:50% 30%;transition:transform .4s}
+.tall .pic img{aspect-ratio:4/5}
+.card:hover .pic img{transform:scale(1.03)}
+.row{display:flex;justify-content:space-between;gap:12px;margin-top:12px}
+.row span{white-space:nowrap}
+.hero{background-color:var(--d);color:var(--on)}
+.hero .lead{max-width:1400px;margin-inline:auto;padding-top:clamp(26px,3vw,44px)}
+.hero .lead{padding-bottom:clamp(26px,3vw,44px)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button,.sizes button{min-height:44px;min-width:52px;padding:0 16px;border:1.5px solid var(--line);border-radius:4px;background:none}
+.chips button:hover,.sizes button:hover{border-color:var(--ink)}
+.chips [aria-pressed=true],.sizes [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+select,input{min-height:46px;padding:0 12px;border:1.5px solid var(--soft);border-radius:4px;background:var(--bg);font-size:16px}
+.fits{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.fit{background:var(--d);color:var(--on);padding:clamp(22px,3vw,44px)}
+.trio{display:grid;grid-template-columns:2fr 1fr;grid-template-rows:repeat(2,minmax(0,1fr));gap:6px;aspect-ratio:1.15;margin-bottom:20px}
+.trio img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 35%}
+.trio img:first-child{grid-row:1/3}
+.fit h3{font-size:22px;font-stretch:115%;margin-bottom:10px}
+.fit a,.sum{display:flex;justify-content:space-between;gap:14px;padding:11px 0;border-top:1px solid color-mix(in srgb,currentColor 35%,transparent)}
+.fit a{text-decoration:none}
+.fit a:hover{text-decoration:underline}
+.sum{font-weight:700}
+.prod{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(24px,4vw,68px);align-items:start}
+.prod .pic img{aspect-ratio:auto}
+.info{display:grid;gap:22px}
+.info .price{font-size:22px;font-weight:600}
+.lab{display:flex;justify-content:space-between;margin-bottom:9px;font-weight:600}
+.lab span,.lab a{font-weight:400}
+.sizes{display:flex;flex-wrap:wrap;gap:8px}
+dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:8px 22px;margin:0;padding-top:20px;border-top:1px solid var(--line)}
+dt{font-weight:600}dd{margin:0}
+.err{color:light-dark(#b02a16,#ff9c8a);font-weight:600}
+.bag{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(270px,1fr);gap:clamp(28px,5vw,72px);align-items:start;margin-top:26px}
+.item{display:grid;grid-template-columns:110px minmax(0,1fr) auto;gap:18px;padding-block:18px;border-top:1px solid var(--line)}
+.qty{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin-top:10px}
+.qty button{min-width:44px;height:44px;border:1.5px solid var(--line);border-radius:4px;background:none}
+.qty .rm{border:0;text-decoration:underline}
+.total{background:var(--panel);padding:24px;border-radius:4px}
+.total .sum:first-of-type{border:0}
+.total .btn{width:100%;margin-block:14px 10px}
+.help{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:34px clamp(28px,5vw,72px);margin-top:28px}
+.help h2{font-size:22px;margin-bottom:8px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th,td{padding:11px 8px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+footer{background:#17191b;color:#f1f1ee}
+footer .in{display:grid;grid-template-columns:2fr 1fr 1fr;gap:30px}
+footer nav a{display:flex;align-items:center;min-height:40px;text-decoration:none}
+footer nav a:hover{text-decoration:underline}
+footer p{max-width:34em;margin-top:12px;color:#c3c6c8}
+#toast{position:fixed;right:16px;bottom:16px;z-index:9;display:flex;gap:20px;align-items:center;max-width:calc(100vw - 32px);padding:16px 20px;border-radius:4px;background:var(--ink);color:var(--bg)}
+#toast[hidden]{display:none}
+@media(max-width:1000px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){
+.bar nav,.bar .find{display:none}
+#mb{display:block}
+#menu.open{display:grid;border-top:1px solid var(--line);max-height:calc(100dvh - 69px);overflow:auto}
+#menu a{display:flex;align-items:center;min-height:56px;padding-inline:max(4vw,16px);font-size:19px;background:var(--d,var(--bg));color:var(--on,var(--ink))}
+.prod,.bag{grid-template-columns:minmax(0,1fr)}
+.fits{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:600px){
+.fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+.cap{padding-block:10px 14px}
+.help,footer .in{grid-template-columns:minmax(0,1fr)}
+.row{display:block;margin-top:9px}
+.item{grid-template-columns:84px minmax(0,1fr) auto;gap:12px}
+th,td{padding:10px 5px;font-size:14px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<header>
+<div class="bar"><a class="logo" href="#home">Fourground</a>
+<nav aria-label="Departments"><a class="athletic" href="#athletic">Athletic</a><a class="chill" href="#chill">Chill</a><a class="club" href="#club">Club</a><a class="shoes" href="#shoes">Shoes</a></nav>
+<a class="tool find" href="#shop">Search</a><a class="tool" href="#bag">Bag<span class="count" id="count">0</span></a>
+<button id="mb" aria-expanded="false" aria-controls="menu">Menu</button></div>
+<nav id="menu" aria-label="Menu"><a class="athletic" href="#athletic">Athletic</a><a class="chill" href="#chill">Chill</a><a class="club" href="#club">Club</a><a class="shoes" href="#shoes">Shoes</a><a href="#shop">Search everything</a><a href="#sizes">Size guide</a><a href="#help">Shipping and returns</a></nav>
+</header>
+<main id="main" tabindex="-1"></main>
+<footer class="band"><div class="in"><div><a class="logo" href="#home">Fourground</a><p>Menswear for training, weekends and the club, with shoes for all three.</p><p>This is a sample store. The brand, products, prices and policies are made up, and no orders are taken. Photos are from <a href="https://unsplash.com">Unsplash</a>, and the people in them have no connection to this store.</p></div>
+<nav aria-label="Shop"><a href="#athletic">Athletic</a><a href="#chill">Chill</a><a href="#club">Club</a><a href="#shoes">Shoes</a></nav>
+<nav aria-label="Help"><a href="#shop">Search everything</a><a href="#sizes">Size guide</a><a href="#help">Shipping and returns</a><a href="#bag">Your bag</a></nav></div></footer>
+<div id="toast" role="status" hidden><span id="tmsg"></span><a href="#bag">View bag</a></div>
+<script>
+{
+const $=q=>document.querySelector(q);
+const D={
+athletic:{n:'Athletic',s:'Light, stretchy, made to sweat in',t:'Tees, tanks and shorts that stretch with you and stay out of the way.'},
+chill:{n:'Chill',s:'Soft layers for slow days',t:'Easy hoodies, soft joggers and worn-in tees for the couch, the coast and everything between.'},
+club:{n:'Club',s:'Polos and layers for golf and dinner',t:'Polos, fine knits and sharp trousers that go from the first tee to dinner.'},
+shoes:{n:'Shoes',s:'Sneakers, boots and dress shoes',t:'Clean sneakers, leather boots and dress shoes, in sizes 8 to 13.'}};
+// department | type | photo name | name | price | color | fabric | description
+const items=`athletic|tank|running-tank|Tempo Running Tank|58|Slate blue|Lightweight stretch jersey|Loose, sleeveless and quick to dry, for hot miles.
+athletic|shorts|running-shorts|Interval Running Short|78|Stone|Four-way stretch woven|A light, split-hem short that moves out of your way.
+athletic|tee|fitted-white-tee|Fitted Training Tee|62|White|Soft stretch knit|Close through the chest and arms, with room to move.
+athletic|tank|white-tank|Rep Muscle Tank|48|White|Breathable cotton blend|Deep armholes and a curved hem for heavy days.
+athletic|tee|black-training-tee|Everyday Training Tee|64|Black|Midweight stretch knit|Goes from the gym to the rest of your day.
+chill|hoodie|aqua-hoodie|Low Tide Hoodie|108|Aqua|Brushed cotton fleece|Soft, easy and the color of shallow water.
+chill|hoodie|white-hoodie|Sunday Hoodie|108|White|Heavy cotton fleece|A clean, structured hoodie with a deep front pocket.
+chill|tee|yellow-tee|Boardwalk Tee|48|Yellow|Washed cotton jersey|A bright, broken-in tee for good weather.
+chill|jogger|gray-joggers|Driftwood Cargo Jogger|98|Light gray|Soft cotton terry|Relaxed sweatpants with snap pockets and a light cuff.
+chill|hoodie|light-gray-hoodie|Oversized Fog Hoodie|118|Light gray|Heavy brushed fleece|Roomy on purpose, with dropped shoulders.
+chill|hoodie|black-hoodie|Campfire Hoodie|108|Black|Brushed cotton fleece|The one that goes with everything.
+chill|hoodie|charcoal-hoodie|Night Drive Hoodie|112|Charcoal|Midweight cotton fleece|No drawstrings, no fuss, warm hood.
+club|polo|navy-polo|Clubhouse Polo|98|Navy|Textured cotton knit|A soft collar and a trim fit, on or off the course.
+club|half|navy-quarter-zip|Harbor Quarter Zip|165|Navy|Fine cotton knit|A ribbed yoke and leather zip pull, made for cool evenings.
+club|pants|polo-and-cream-pants|Fairway Trouser|138|Cream|Stretch cotton twill|A straight, clean trouser for the course and dinner after.
+club|sweater|gray-knit-sweater|Mock Neck Sweater|148|Pale gray|Ribbed fine-gauge knit|A slim layer that works under a jacket.
+club|half|black-quarter-zip|Ribbed Quarter Zip|158|Black|Chunky ribbed knit|A relaxed knit with an open collar and metal zip.
+club|pants|slim-chinos|Links Slim Chino|118|Khaki|Stretch cotton twill|Tapered, with enough stretch to walk eighteen.
+club|sweater|black-crewneck|Evening Crewneck|138|Black|Smooth fine-gauge knit|Dressy enough to skip the blazer.
+club|pants|linen-pants|Terrace Linen Pant|128|Natural|Linen and cotton blend|Cool, light and pressed with a front crease.
+shoes|court|white-leather-sneaker|Baseline Sneaker|125|White|Smooth leather, rubber sole|A plain white sneaker that works with all of it.
+shoes|court|perforated-sneaker|Vented Court Sneaker|115|White|Perforated leather, rubber sole|Tiny holes keep your feet cool on long walks.
+shoes|boot|brown-chukka|Chestnut Chukka|185|Chestnut|Polished leather, stitched sole|An ankle boot that dresses up or down.
+shoes|boot|tan-leather-boot|Trailhead Brogue Boot|225|Tan|Waxed leather, leather sole|Gets better looking the more you beat it up.
+shoes|dress|tan-brogue|Nineteenth Hole Brogue|195|Tan|Polished leather, stacked heel|Sharp wingtip details for dinner at the club.
+shoes|dress|brown-lace-up|Daily Lace-Up|165|Brown|Soft leather, low heel|A simple dress shoe you can wear all day.
+shoes|dress|black-dress-shoe|Night Out Derby|175|Black|Textured leather, rubber sole|For weddings, interviews and better restaurants.`.split('\n').map(l=>{const[d,t,f,n,p,c,m,x]=l.split('|');return{id:n.toLowerCase().replace(/[^a-z0-9]+/g,'-'),d,t,n,p:+p,c:[c],f:m,x,img:`photos/${f}.jpg`}});
+const find=id=>items.find(i=>i.id===id);
+const kind=t=>({tee:'Tops',tank:'Tops',polo:'Tops',sweater:'Tops',half:'Layers',hoodie:'Layers',shorts:'Bottoms',jogger:'Bottoms',pants:'Bottoms',court:'Sneakers',boot:'Boots',dress:'Dress shoes'})[t];
+const sizes=i=>i.d==='shoes'?['8','9','10','11','12','13']:kind(i.t)==='Bottoms'?['28','30','32','34','36','38']:['S','M','L','XL','XXL'];
+const $$=n=>'$'+n.toLocaleString('en-US');
+
+const art=i=>`<img src="${i.img}" width="1000" height="${i.d==='shoes'?1000:1250}" alt="${i.n} in ${i.c[0].toLowerCase()}">`;
+const cover={athletic:'tempo-running-tank',chill:'low-tide-hoodie',club:'harbor-quarter-zip',shoes:'baseline-sneaker'};
+const field=d=>`<a class="field ${d}" href="#${d}"><img src="${find(cover[d]).img}" alt=""><span class="cap"><b>${D[d].n}</b><span>${D[d].s}</span></span></a>`;
+const card=i=>`<a class="card ${i.d}" href="#p-${i.id}"><span class="pic">${art(i)}</span><div class="row"><h3>${i.n}</h3><span>${$$(i.p)}</span></div><p class="soft">${i.c[0]}</p></a>`;
+
+let bag=[];try{bag=JSON.parse(localStorage.getItem('fg-bag')||'[]').filter(b=>find(b.id)&&find(b.id).c.includes(b.c)&&sizes(find(b.id)).includes(b.s)&&b.q>0)}catch(e){bag=[]}
+let flt='All',srt='Featured',term='',pick={},timer;
+const save=()=>{try{localStorage.setItem('fg-bag',JSON.stringify(bag))}catch(e){}$('#count').textContent=bag.reduce((a,b)=>a+b.q,0)};
+const list=d=>{const w=term.toLowerCase().trim().split(/\s+/);let r=items.filter(i=>(d==='shop'||i.d===d)&&(flt==='All'||(d==='shop'?D[i.d].n:kind(i.t))===flt)&&(d!=='shop'||w.every(x=>(i.n+' '+i.f+' '+i.x+' '+i.t+' '+kind(i.t)+' '+i.c+' '+D[i.d].n).toLowerCase().includes(x))));
+ if(srt!=='Featured')r=[...r].sort((a,b)=>srt==='Price, low to high'?a.p-b.p:b.p-a.p);
+ $('#list').innerHTML=r.map(card).join('')||'<p>Nothing matches. Try a color, a fabric or a simpler word.</p>'};
+const tools=d=>{const o=['All',...new Set(items.filter(i=>d==='shop'||i.d===d).map(i=>d==='shop'?D[i.d].n:kind(i.t)))];return`<div class="top"><div class="chips" role="group" aria-label="Filter">${o.map(x=>`<button data-flt="${x}" aria-pressed="${x===flt}">${x}</button>`).join('')}</div><label>Sort <select id="sort">${['Featured','Price, low to high','Price, high to low'].map(x=>`<option>${x}</option>`).join('')}</select></label></div><div class="grid" id="list"></div>`};
+const fits=[['athletic','Morning run',['tempo-running-tank','interval-running-short','vented-court-sneaker']],['chill','Saturday, no plans',['low-tide-hoodie','driftwood-cargo-jogger','baseline-sneaker']],['club','Golf, then dinner',['clubhouse-polo','fairway-trouser','nineteenth-hole-brogue']]];
+const outfit=([d,n,ids])=>{const o=ids.map(find);return`<article class="fit ${d}"><div class="trio">${o.map(i=>`<img src="${i.img}" alt="">`).join('')}</div><h3>${n}</h3>${o.map(i=>`<a href="#p-${i.id}"><span>${i.n}</span><span>${$$(i.p)}</span></a>`).join('')}<div class="sum"><span>Whole outfit</span><span>${$$(o.reduce((a,i)=>a+i.p,0))}</span></div></article>`};
+const page={
+home:()=>`<div class="lead"><h1>Menswear for the gym, the couch and the club</h1><p class="soft">Pick where you're headed and start there.</p></div><div class="fields">${Object.keys(D).map(field).join('')}</div>
+<section class="band"><div class="in"><div class="top"><h2>Start with these</h2><a href="#shop">See all ${items.length} pieces</a></div><div class="grid">${['sunday-hoodie','clubhouse-polo','everyday-training-tee','chestnut-chukka'].map(x=>card(find(x))).join('')}</div></div></section>
+<section><div class="band" style="padding-top:0;padding-bottom:26px"><h2 class="in">Three outfits, already matched</h2></div><div class="fits">${fits.map(outfit).join('')}</div></section>
+<section class="band"><div class="in top" style="margin-bottom:0"><div><h2>Not sure on size?</h2><p class="soft" style="margin-top:8px">Chest, waist and foot measurements for everything in the store.</p></div><a class="btn" href="#sizes">Open the size guide</a></div></section>`,
+dept:d=>`<div class="hero ${d}"><div class="lead"><h1>${D[d].n}</h1><p>${D[d].t}</p></div></div><section class="band"><div class="in ${d==='shoes'?'':'tall'}">${tools(d)}</div></section>`,
+shop:()=>`<section class="band"><div class="in"><div class="top"><h1>Search everything</h1><label>Search <input id="q" type="search" placeholder="Navy polo" autocomplete="off"></label></div>${tools('shop')}</div></section>`,
+prod:i=>`<section class="band ${i.d}"><div class="in"><p style="margin-bottom:18px"><a href="#${i.d}">Back to ${D[i.d].n}</a></p><div class="prod"><div class="pic">${art(i)}</div><div class="info"><div><h1>${i.n}</h1><p class="price" style="margin-top:10px">${$$(i.p)}</p></div><p>${i.x}</p>
+<div><div class="lab"><div>Size</div><a href="#sizes">Size guide</a></div><div class="sizes">${sizes(i).map(s=>`<button data-s="${s}" aria-pressed="false">${s}</button>`).join('')}</div><p class="err" id="err" role="alert"></p></div>
+<button class="btn" id="add">Add to bag</button><dl><dt>Color</dt><dd>${i.c[0]}</dd><dt>Fabric</dt><dd>${i.f}</dd><dt>Care</dt><dd>${i.d==='shoes'?'Wipe clean with a damp cloth, air dry':'Machine wash cold, hang or tumble dry low'}</dd><dt>Returns</dt><dd>Free within 30 days</dd></dl></div></div></div></section>
+<section class="band" style="padding-top:0"><div class="in"><h2 style="margin-bottom:24px">Wear it with</h2><div class="grid">${match(i).map(card).join('')}</div></div></section>`,
+bag:()=>{const sub=bag.reduce((a,b)=>a+b.q*find(b.id).p,0),ship=sub>=100?0:8;return`<section class="band"><div class="in"><h1>Your bag</h1>${bag.length?`<div class="bag"><div>${bag.map((b,n)=>{const i=find(b.id);return`<div class="item ${i.d}"><a class="pic" href="#p-${i.id}">${art(i,b.c)}</a><div><h3>${i.n}</h3><p class="soft">${b.c}, size ${b.s}</p><div class="qty"><button data-n="${n}" data-q="-1" aria-label="One fewer ${i.n}">−</button><span>${b.q}</span><button data-n="${n}" data-q="1" aria-label="One more ${i.n}">+</button><button class="rm" data-n="${n}" data-q="0">Remove</button></div></div><b>${$$(b.q*i.p)}</b></div>`}).join('')}</div>
+<div class="total"><h2>Total</h2><div class="sum" style="font-weight:400"><span>Items</span><span>${$$(sub)}</span></div><div class="sum" style="font-weight:400"><span>Shipping</span><span>${ship?$$(ship):'Free'}</span></div><div class="sum"><span>Before tax</span><span>${$$(sub+ship)}</span></div><button class="btn" id="pay">Check out</button><p id="paid" role="status">${ship?`Spend ${$$(100-sub)} more for free shipping.`:''}</p></div></div>`:'<p style="margin:14px 0 24px">Nothing in here yet.</p><a class="btn" href="#shop">Browse everything</a>'}</div></section>`},
+sizes:()=>`<section class="band"><div class="in"><h1>Size guide</h1><p style="margin:12px 0 0">Measurements are for your body, in inches. Between two sizes, go up in Chill and down in Athletic.</p><div class="help">${[['Tops and layers',['Size','Chest','Waist'],[['S','35–37','29–31'],['M','38–40','32–34'],['L','41–43','35–37'],['XL','44–46','38–40'],['XXL','47–49','41–43']]],['Pants and shorts',['Size','Waist','Hip'],[28,30,32,34,36,38].map(w=>[w,w,w+7])],['Shoes',['US','UK','EU','Foot'],[[8,7.5,41,'10.2'],[9,8.5,42.5,'10.6'],[10,9.5,44,'10.9'],[11,10.5,45,'11.2'],[12,11.5,46,'11.6'],[13,12.5,47.5,'11.9']]]].map(([h,a,r])=>`<div><h2>${h}</h2><div class="scroll"><table><thead><tr>${a.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${r.map(q=>`<tr>${q.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`).join('')}<div><h2>How to measure</h2><p>Chest: around the fullest part, tape level under your arms.</p><p>Waist: where your pants normally sit, one finger under the tape.</p><p>Hip: around the widest part, feet together.</p><p>Foot: stand on paper, mark heel and longest toe, measure between.</p></div></div></div></section>`,
+help:()=>`<section class="band"><div class="in"><h1>Shipping and returns</h1><div class="help">${[['Shipping','Standard shipping is $8 and takes 3 to 5 business days. It is free once your items reach $100.'],['Returns','Send anything back within 30 days for a full refund, as long as it is unworn and still has its tags.'],['Exchanges','Wrong size? Start a return, then order the size you need so it doesn\'t sell out while you wait.'],['Care','Wash stretch fabrics cold and skip the fabric softener, which stops them drying quickly.']].map(([h,p])=>`<div><h2>${h}</h2><p>${p}</p></div>`).join('')}</div></div></section>`};
+function match(i){const shoe=({athletic:'court',chill:'court',club:'dress'})[i.d],home=i.d==='shoes'?({court:'chill',boot:'club',dress:'club'})[i.t]:i.d,out=[];
+ if(shoe)out.push(items.find(x=>x.t===shoe));
+ const pool=items.filter(x=>x.d===home&&x.id!==i.id);
+ for(const x of pool)if(out.length<4&&kind(x.t)!==kind(i.t)&&!out.some(o=>kind(o.t)===kind(x.t)))out.push(x);
+ for(const x of pool)if(out.length<4&&!out.includes(x)&&x.t!==i.t)out.push(x);
+ for(const x of pool)if(out.length<4&&!out.includes(x))out.push(x);
+ return out}
+function go(first){
+ const h=location.hash.slice(1)||'home',i=h.startsWith('p-')&&find(h.slice(2)),m=$('#main');
+ flt='All';srt='Featured';term='';if(i)pick={id:i.id,c:i.c[0],s:''};
+ m.innerHTML=i?page.prod(i):D[h]?page.dept(h):['shop','bag','sizes','help'].includes(h)?page[h]():page.home();
+ if(D[h]||h==='shop')list(h);
+ document.querySelectorAll('.bar a').forEach(a=>{const on=a.hash==='#'+(i?i.d:h)&&!a.classList.contains('logo');on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});
+ menu(false);$('#toast').hidden=true;
+ if(first!==true){scrollTo(0,0);m.focus({preventScroll:true})}
+}
+function menu(o){$('#menu').classList.toggle('open',o);$('#mb').setAttribute('aria-expanded',o);$('#mb').textContent=o?'Close':'Menu'}
+const press=(b,q)=>document.querySelectorAll(q).forEach(x=>x.setAttribute('aria-pressed',x===b));
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;const s=b.dataset,h=location.hash.slice(1);
+ if(b.id==='mb')menu(!$('#menu').classList.contains('open'));
+ if(s.flt){flt=s.flt;press(b,'[data-flt]');list(h)}
+ if(s.s){pick.s=s.s;press(b,'[data-s]');$('#err').textContent=''}
+ if(b.id==='add'){
+  if(!pick.s){$('#err').textContent='Pick a size first.';return}
+  const o=bag.find(x=>x.id===pick.id&&x.c===pick.c&&x.s===pick.s);o?o.q++:bag.push({...pick,q:1});save();
+  $('#tmsg').textContent=find(pick.id).n+' is in your bag';$('#toast').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('#toast').hidden=true,5000)}
+ if(s.q){const n=+s.n;+s.q?bag[n].q+=+s.q:bag[n].q=0;bag=bag.filter(x=>x.q>0);save();$('#main').innerHTML=page.bag();($(`[data-n="${n}"][data-q="${s.q}"]`)||$('#main')).focus()}
+ if(b.id==='pay')$('#paid').textContent='This is a sample store, so checkout isn\'t connected and nothing was ordered.';
+});
+document.addEventListener('input',e=>{if(e.target.id==='q'){term=e.target.value;list('shop')}if(e.target.id==='sort'){srt=e.target.value;list(location.hash.slice(1))}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')menu(false)});
+$('#menu').addEventListener('click',e=>{if(e.target.closest('a'))menu(false)});
+addEventListener('hashchange',go);
+save();go(true);
+}
+</script></body></html>

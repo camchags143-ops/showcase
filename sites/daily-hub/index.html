@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daily Hub</title>
+<meta name="claude:search" content="Daily Hub is an everyday-life web app with a hamburger menu that slides open a navigation drawer with live counts. It holds a to-do list, a water tracker with a filling glass, a focus timer for work and break sessions, and a weekly habit tracker with streaks. Cobalt header, white pages and colour-coded sections, like a pocket planner with tabbed pages.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-view="tasks">
+
+<!-- ============ SMART NAV ============ -->
+<header class="bar" id="bar">
+  <a class="brand" href="#tasks">
+    <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="2" width="28" height="28" rx="8"/><path d="M9.5 16.5l4.5 4.5 8.5-9.5"/></svg>
+    Daily Hub
+  </a>
+
+  <!-- The 3-line "hamburger" button. JS toggles it open/closed. -->
+  <button class="burger" id="burger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="menu">
+    <span></span><span></span><span></span>
+  </button>
+
+  <div class="scrim" id="scrim"></div>
+
+  <nav class="menu" id="menu" aria-label="Main">
+    <p class="menu-date" id="menuDate"></p>
+    <ul>
+      <li><a href="#tasks" data-view="tasks"><i class="tab t-tasks"></i>Tasks<b id="bTasks"></b></a></li>
+      <li><a href="#water" data-view="water"><i class="tab t-water"></i>Water<b id="bWater"></b></a></li>
+      <li><a href="#focus" data-view="focus"><i class="tab t-focus"></i>Focus<b id="bFocus"></b></a></li>
+      <li><a href="#habits" data-view="habits"><i class="tab t-habits"></i>Habits<b id="bHabits"></b></a></li>
+    </ul>
+    <p class="menu-foot">Saved on this device only.</p>
+  </nav>
+</header>
+
+<main>
+  <!-- ============ TASKS ============ -->
+  <section class="view" data-view="tasks" aria-labelledby="h-tasks">
+    <div class="head">
+      <div>
+        <h1 id="h-tasks">Today</h1>
+        <p class="sub" id="todayLine"></p>
+      </div>
+      <p class="big"><span id="tDone">0</span><small>of <span id="tTotal">0</span> done</small></p>
+    </div>
+    <div class="meter" aria-hidden="true"><span id="tBar"></span></div>
+
+    <form class="add" id="addForm">
+      <label class="sr" for="newTask">New task</label>
+      <input id="newTask" placeholder="Add a task and press Enter" autocomplete="off" maxlength="120">
+      <button class="btn" type="submit">Add</button>
+    </form>
+
+    <div class="chips" role="group" aria-label="Filter tasks">
+      <button class="chip on" type="button" data-filter="all">All</button>
+      <button class="chip" type="button" data-filter="todo">To do</button>
+      <button class="chip" type="button" data-filter="done">Done</button>
+      <button class="link" type="button" id="clearDone">Clear done</button>
+    </div>
+
+    <ul class="tasks" id="taskList"></ul>
+    <p class="empty" id="emptyMsg" hidden></p>
+  </section>
+
+  <!-- ============ WATER ============ -->
+  <section class="view" data-view="water" aria-labelledby="h-water" hidden>
+    <div class="head">
+      <div>
+        <h1 id="h-water">Water</h1>
+        <p class="sub">One glass is about 250 ml. Resets each morning.</p>
+      </div>
+      <p class="big"><span id="wCount">0</span><small>of <span id="wGoal">8</span> glasses</small></p>
+    </div>
+
+    <div class="split">
+      <div class="stage">
+        <svg class="glass" viewBox="0 0 220 280" role="img" aria-label="Glass filled to today's progress">
+          <defs>
+            <clipPath id="glassClip"><path d="M40 24H180L163 244Q161 258 147 258H73Q59 258 57 244Z"/></clipPath>
+            <linearGradient id="wGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7ad8ff"/><stop offset="1" stop-color="#1572d3"/></linearGradient>
+          </defs>
+          <ellipse class="g-shadow" cx="110" cy="266" rx="74" ry="8"/>
+          <path class="g-body" d="M40 24H180L163 244Q161 258 147 258H73Q59 258 57 244Z"/>
+          <g clip-path="url(#glassClip)">
+            <g id="level" class="level"><path id="wave" class="wave" fill="url(#wGrad)"/></g>
+            <path class="g-shine" d="M58 44L71 236"/>
+          </g>
+          <path class="g-edge" d="M40 24H180L163 244Q161 258 147 258H73Q59 258 57 244Z"/>
+          <ellipse class="g-rim" cx="110" cy="24" rx="70" ry="6"/>
+        </svg>
+      </div>
+
+      <div class="panel">
+        <span class="lab">Tap a glass to fill up to it</span>
+        <div class="cups" id="cups"></div>
+        <div class="row">
+          <button class="btn" type="button" id="wPlus">Add a glass</button>
+          <button class="btn ghost" type="button" id="wMinus">Undo one</button>
+        </div>
+        <label class="lab" for="goal">Daily goal: <span id="goalOut">8</span> glasses</label>
+        <input type="range" id="goal" min="4" max="14" step="1" value="8">
+        <p class="hint" id="wHint"></p>
+        <button class="link left" type="button" id="wReset">Start today over</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ FOCUS ============ -->
+  <section class="view" data-view="focus" aria-labelledby="h-focus" hidden>
+    <div class="head">
+      <div>
+        <h1 id="h-focus">Focus timer</h1>
+        <p class="sub">Work in short sprints, then rest.</p>
+      </div>
+      <p class="big"><span id="fDone">0</span><small>sessions today</small></p>
+    </div>
+
+    <div class="split">
+      <div class="stage">
+        <div class="dial">
+          <svg viewBox="0 0 240 240" aria-hidden="true">
+            <g id="ticks"></g>
+            <circle class="d-track" cx="120" cy="120" r="104"/>
+            <circle class="d-prog" id="prog" cx="120" cy="120" r="104"/>
+          </svg>
+          <div class="d-text">
+            <output id="fTime" aria-live="off">25:00</output>
+            <span id="fMode">Focus</span>
+          </div>
+        </div>
+        <div class="dots" id="dots" aria-label="Progress toward a long break"></div>
+      </div>
+
+      <div class="panel">
+        <span class="lab">Mode</span>
+        <div class="chips" id="modes">
+          <button class="chip on" type="button" data-min="25" data-mode="Focus">Focus 25</button>
+          <button class="chip" type="button" data-min="5" data-mode="Short break">Break 5</button>
+          <button class="chip" type="button" data-min="15" data-mode="Long break">Long break 15</button>
+        </div>
+        <div class="row">
+          <button class="btn" type="button" id="fStart">Start</button>
+          <button class="btn ghost" type="button" id="fReset">Reset</button>
+        </div>
+        <label class="check"><input type="checkbox" id="fSound" checked> Chime when time is up</label>
+        <p class="hint" id="fHint">The classic rhythm: four focus sessions, then a long break.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ HABITS ============ -->
+  <section class="view" data-view="habits" aria-labelledby="h-habits" hidden>
+    <div class="head">
+      <div>
+        <h1 id="h-habits">Habits</h1>
+        <p class="sub">Tap a day to check it off. Keep the streak going.</p>
+      </div>
+      <p class="big"><span id="hDone">0</span><small>of <span id="hTotal">0</span> done today</small></p>
+    </div>
+
+    <form class="add" id="habitForm">
+      <label class="sr" for="newHabit">New habit</label>
+      <input id="newHabit" placeholder="New habit, like Stretch 10 minutes" autocomplete="off" maxlength="60">
+      <button class="btn" type="submit">Add</button>
+    </form>
+
+    <div class="habits" id="habitList"></div>
+    <p class="empty" id="habitEmpty" hidden>No habits yet. Add one above.</p>
+  </section>
+</main>
+
+<footer class="foot">
+  <span class="brand-sm">Daily Hub</span>
+  <span>First visit shows sample entries. Everything saves on this device only.</span>
+</footer>
+
+<div class="toast" id="toast" role="status"><span id="toastMsg"></span><button type="button" id="toastBtn">Undo</button></div>
+
+<script src="script.js"></script>
+</body>
+</html>

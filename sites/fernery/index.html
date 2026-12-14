@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Fernery Plant Shop</title>
+<meta name="claude:search" content="A houseplant shop website with a filterable product grid. Visitors narrow plants by light, care level, size, growth habit, pet safety, stock and price, pick a planter, and add plants to a slide-out basket with a free-delivery meter. Product cards show studio-style plant illustrations, heights, pot sizes, sale prices and stock, like an online plant store category page.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@600;800&family=Instrument+Sans:ital,wght@0,400;0,600;1,400&display=swap">
+<style>
+/* VOICE everyday shop, warm and tidy
+   IDEA a real plant store category page: studio product shots on a neutral sweep
+   PICTURE the filter grid itself: species-accurate plants photographed in their planters
+   COLOUR white ground, forest #0f3d2e bands, sage #e3ecd9 panels, coral #e8502f accent
+   TYPE Gabarito 800 display + Instrument Sans text
+   LAYOUT laptop: filters rail left, grid right; phone: title, grid, filters in a drawer */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1a14);--ink:light-dark(#10221a,#e8f0e6);--soft:light-dark(#4d6156,#a9bcae);--forest:light-dark(#0f3d2e,#0a2a20);--sage:light-dark(#e3ecd9,#16302a);--card:light-dark(#ffffff,#10251e);--line:light-dark(#d3dccb,#264237);--coral:light-dark(#d4431f,#ff7a5c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.logo{font-family:Gabarito,"Instrument Sans",system-ui,sans-serif;letter-spacing:-.02em;line-height:1.05;margin:0}
+a{color:inherit}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.ann{background:var(--sage);font-size:14px;text-align:center;padding:8px 16px}
+nav{position:sticky;top:0;z-index:5;background:var(--forest);color:#f1f6ee}
+nav .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;padding:12px max(5vw,16px)}
+.logo{font-size:24px;font-weight:800;text-decoration:none;margin-right:auto}
+nav a.l{text-decoration:none;opacity:.85;padding:10px 2px}
+nav a.l:hover{opacity:1;text-decoration:underline}
+.bask{display:inline-flex;align-items:center;gap:8px;background:#f1f6ee;color:#0f3d2e;border-radius:99px;padding:8px 14px;font-weight:600;border:0;min-height:44px;cursor:pointer}
+.bask b{background:var(--coral);color:#fff;border-radius:99px;min-width:24px;text-align:center;padding:0 6px;font-size:14px}
+header{background:var(--forest);color:#f1f6ee;padding-top:10px;padding-bottom:26px}
+.crumb{font-size:14px;color:#b9d0bf;margin-bottom:10px}
+.crumb a{color:#dfeee2}
+header .hd{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:10px 32px}
+header h1{font-size:clamp(32px,5vw,48px);font-weight:800}
+header p{margin:0;max-width:48ch;color:#c9dccd}
+.shop{display:grid;grid-template-columns:250px minmax(0,1fr);gap:32px;align-items:start}
+.rail{position:sticky;top:84px;display:grid;gap:22px;max-height:calc(100vh - 100px);overflow:auto;padding-right:4px}
+.grp h3{font-size:16px;margin-bottom:8px}
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);border-radius:99px;padding:8px 13px;min-height:40px;cursor:pointer;font-size:15px}
+.chip span{color:var(--soft);font-size:13px}
+.chip[aria-pressed=true]{background:var(--forest);border-color:var(--forest);color:#f1f6ee}
+.chip[aria-pressed=true] span{color:#b8d3bf}
+.chip:disabled{opacity:.4;cursor:default}
+.search{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:16px}
+.tog{display:flex;align-items:center;gap:10px;cursor:pointer;min-height:40px}
+.tog input{width:22px;height:22px;accent-color:#2f7d4f}
+input[type=range]{width:100%;accent-color:var(--coral);height:32px}
+.rng{display:flex;justify-content:space-between;color:var(--soft);font-size:14px}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-bottom:16px}
+.top .n{font-weight:600;margin-right:auto}
+.top select{padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);min-height:44px;font-size:16px}
+.ftog{display:none}
+.act{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+.act:empty{display:none}
+.x{border:0;background:var(--sage);border-radius:99px;padding:6px 12px;cursor:pointer;font-size:14px;min-height:36px}
+.clr{background:none;text-decoration:underline;color:var(--coral)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:28px 18px;list-style:none;margin:0;padding:0}
+.tag{display:flex;flex-direction:column;animation:pop .28s ease-out both}
+.art{position:relative;border-radius:14px;overflow:hidden;aspect-ratio:1/1;background:#ebe8e2}
+.art svg{display:block;width:100%;height:100%}
+.badge{position:absolute;top:10px;left:10px;background:#fff;color:#10221a;font-size:13px;font-weight:600;padding:3px 9px;border-radius:99px}
+.badge.sale{background:var(--coral);color:#fff}
+.out .art svg{opacity:.55}
+.body{padding:12px 2px 0;display:flex;flex-direction:column;gap:5px;flex:1}
+.tag h4{font:700 19px/1.15 Gabarito,system-ui,sans-serif;margin:0;letter-spacing:-.01em}
+.lat{font-style:italic;color:var(--soft);font-size:14px;margin-top:-3px}
+.dim{font-size:14px;color:var(--soft)}
+.meta{display:flex;flex-wrap:wrap;gap:4px}
+.meta i{font-style:normal;font-size:13px;padding:2px 8px;border-radius:6px;background:var(--sage)}
+.meta i.pet{background:color-mix(in srgb,#2f7d4f,transparent 78%)}
+.sw{display:flex;align-items:center;gap:6px;margin:4px 0 2px}
+.sw button{width:30px;height:30px;border-radius:50%;border:2px solid var(--bg);box-shadow:0 0 0 1px var(--line);cursor:pointer;padding:0}
+.sw button[aria-pressed=true]{box-shadow:0 0 0 2px var(--ink)}
+.sw span{font-size:13px;color:var(--soft);margin-left:4px;white-space:nowrap}
+.buy{display:flex;align-items:center;justify-content:space-between;margin-top:auto;gap:8px;padding-top:6px}
+.price{font:800 22px Gabarito,system-ui,sans-serif;white-space:nowrap}
+.price s{font:400 15px "Instrument Sans",sans-serif;color:var(--soft);margin-left:6px}
+.stock{font-size:13px;color:var(--coral);font-weight:600}
+.add{border:2px solid var(--forest);background:var(--forest);color:#f1f6ee;border-radius:99px;padding:8px 22px;min-height:44px;cursor:pointer;font-weight:600;white-space:nowrap}
+.add:hover{filter:brightness(1.15)}
+.add:disabled{background:none;color:var(--soft);border-color:var(--line);cursor:default;filter:none}
+.empty{border:2px dashed var(--line);border-radius:18px;padding:40px 20px;text-align:center;grid-column:1/-1}
+.note{color:var(--soft);font-size:14px;margin-top:22px}
+@keyframes pop{from{opacity:0;transform:translateY(6px)}}
+.light{background:var(--sage)}
+.light h2{font-size:clamp(28px,4vw,38px);margin-bottom:20px;max-width:22ch;text-wrap:balance}
+.lv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.lv div{background:var(--card);border-radius:16px;padding:18px 20px;border:1px solid var(--line)}
+.lv h3{font-size:20px;margin-bottom:6px}
+.lv p{margin:0;color:var(--soft)}
+.sun{display:flex;gap:4px;margin-bottom:10px}
+.sun span{width:22px;height:22px;border-radius:50%;background:var(--line)}
+.sun span.on{background:#f4b63a}
+footer{background:var(--forest);color:#d7e6da}
+footer .wrap{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:24px}
+footer h3{color:#fff;font-size:18px;margin-bottom:8px}
+footer p{margin:0 0 6px}
+footer a{color:#d7e6da}
+footer .big{font:800 32px Gabarito,system-ui,sans-serif;color:#fff;letter-spacing:-.02em;margin-bottom:8px}
+.scrim{position:fixed;inset:0;background:rgba(5,20,14,.45);z-index:9;opacity:0;pointer-events:none;transition:opacity .2s}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(420px,100%);background:var(--bg);z-index:10;display:flex;flex-direction:column;overflow-y:auto;transform:translateX(100%);transition:transform .25s ease;box-shadow:-8px 0 30px rgba(0,0,0,.15)}
+body.cart .scrim{opacity:1;pointer-events:auto}
+body.cart .drawer{transform:none}
+.dh{display:flex;align-items:center;justify-content:space-between;padding:18px 20px;border-bottom:1px solid var(--line)}
+.dh h2{font-size:24px}
+.close{border:0;background:var(--sage);border-radius:50%;width:44px;height:44px;cursor:pointer;font-size:20px}
+.ship{padding:14px 20px;font-size:14px;border-bottom:1px solid var(--line)}
+.bar{height:8px;border-radius:99px;background:var(--sage);margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;background:#2f7d4f;border-radius:99px;transition:width .3s}
+.items{flex:1 0 auto;padding:6px 20px;list-style:none;margin:0}
+.items li{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.items .thumb{width:72px;height:72px;border-radius:10px;overflow:hidden;background:#ebe8e2}
+.items .thumb svg{width:100%;height:100%;display:block}
+.items b{display:block;font-size:16px}
+.items small{color:var(--soft);font-size:13px;display:block}
+.qty{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:99px;margin-top:6px}
+.qty button{border:0;background:none;width:36px;height:36px;cursor:pointer;font-size:18px}
+.qty span{min-width:22px;text-align:center;font-size:15px}
+.lp{font-weight:700;white-space:nowrap;text-align:right}
+.rm{display:block;border:0;background:none;color:var(--soft);text-decoration:underline;font-size:13px;cursor:pointer;padding:6px 0;margin-left:auto}
+.df{padding:16px 20px 22px;border-top:1px solid var(--line)}
+.row{display:flex;justify-content:space-between;margin-bottom:4px}
+.row.t{font-weight:700;font-size:18px;margin-top:6px}
+.co{width:100%;margin-top:12px;border:0;background:var(--coral);color:#fff;border-radius:99px;min-height:50px;font-weight:700;font-size:17px;cursor:pointer}
+.co+small{display:block;text-align:center;color:var(--soft);font-size:13px;margin-top:8px}
+.dempty{padding:40px 20px;text-align:center;color:var(--soft)}
+@media(prefers-reduced-motion:reduce){.tag{animation:none}.drawer,.scrim{transition:none}}
+@media(max-width:900px){
+.shop{grid-template-columns:minmax(0,1fr)}
+.rail{position:static;max-height:none;display:none;grid-template-columns:repeat(2,minmax(0,1fr));background:var(--sage);border-radius:16px;padding:16px;margin-bottom:18px}
+.rail.open{display:grid}
+.rail .wide{grid-column:1/-1}
+.ftog{display:inline-flex;align-items:center;gap:8px;border:2px solid var(--forest);background:var(--card);border-radius:99px;padding:8px 16px;min-height:44px;cursor:pointer;font-weight:600}
+.ftog b{background:var(--coral);color:#fff;border-radius:99px;padding:0 7px;font-size:13px}
+.ftog b:empty{display:none}
+footer .wrap{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+footer .wrap>div:first-child{grid-column:1/-1}
+}
+@media(max-width:600px){
+.rail{grid-template-columns:minmax(0,1fr)}
+.lv{grid-template-columns:minmax(0,1fr)}
+.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 12px}
+.tag h4{font-size:17px}
+.price{font-size:19px}
+.buy{flex-wrap:wrap}
+.add{width:100%}
+.meta{display:none}
+nav a.l{display:none}
+}
+@media(max-width:340px){.grid{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="defs"></defs></svg>
+<div class="ann">Free delivery on orders over $75. We ship Monday to Wednesday so no plant waits in a depot over the weekend.</div>
+<nav><div class="wrap">
+  <a class="logo" href="#shop">The Fernery</a>
+  <a class="l" href="#shop">Shop plants</a>
+  <a class="l" href="#light">Light guide</a>
+  <a class="l" href="#visit">Visit</a>
+  <button class="bask" id="bask" type="button" aria-controls="drawer">Basket <b id="bc">0</b></button>
+</div></nav>
+
+<header class="band"><div class="wrap">
+  <div class="crumb"><a href="#shop">Home</a> / <a href="#shop">Plants</a> / Indoor plants</div>
+  <div class="hd"><h1>Indoor plants</h1>
+  <p>Grown in our own greenhouse, hardened off for home conditions and shipped in the pot shown. Choose a planter on any plant.</p></div>
+</div></header>
+
+<main id="shop" class="band"><div class="wrap shop">
+  <aside class="rail" id="rail" aria-label="Filters">
+    <div class="grp wide"><h3><label for="q">Search</label></h3><input class="search" id="q" type="search" placeholder="Name or Latin name" autocomplete="off"></div>
+    <div class="grp"><h3>Light</h3><div class="opts" data-g="light"></div></div>
+    <div class="grp"><h3>Care</h3><div class="opts" data-g="care"></div></div>
+    <div class="grp"><h3>Size</h3><div class="opts" data-g="size"></div></div>
+    <div class="grp"><h3>Growth habit</h3><div class="opts" data-g="habit"></div></div>
+    <div class="grp"><h3><label for="max">Price up to</label></h3><input type="range" id="max" min="10" max="90" step="5"><div class="rng"><span>$10</span><strong id="maxv"></strong></div></div>
+    <div class="grp"><h3>Availability</h3>
+      <label class="tog"><input type="checkbox" id="pet"> Safe for cats and dogs</label>
+      <label class="tog"><input type="checkbox" id="stk"> In stock only</label>
+      <label class="tog"><input type="checkbox" id="sale"> On sale</label></div>
+  </aside>
+
+  <section aria-label="Plants">
+    <div class="top">
+      <span class="n" id="n" aria-live="polite"></span>
+      <button class="ftog" id="ftog" type="button" aria-expanded="false" aria-controls="rail">Filters <b id="fc"></b></button>
+      <label for="sort" style="position:absolute;left:-9999px">Sort</label>
+      <select id="sort">
+        <option value="pop">Best selling</option>
+        <option value="lo">Price, low to high</option>
+        <option value="hi">Price, high to low</option>
+        <option value="az">Name, A to Z</option>
+      </select>
+    </div>
+    <div class="act" id="act"></div>
+    <ul class="grid" id="grid"></ul>
+    <p class="note">Sample catalogue: plants, prices and stock are illustrative. Pet safety follows the ASPCA list of plants non-toxic to cats and dogs.</p>
+  </section>
+</div></main>
+
+<section id="light" class="band light"><div class="wrap">
+  <h2>What our light labels mean in your home</h2>
+  <div class="lv">
+    <div><div class="sun"><span class="on"></span><span></span><span></span></div><h3>Low</h3><p>North-facing rooms, hallways, or more than 10 ft from a window. You can read by it at midday, but it casts no shadow.</p></div>
+    <div><div class="sun"><span class="on"></span><span class="on"></span><span></span></div><h3>Medium</h3><p>East or west windows, or a step back from a bright one. Soft shadows with blurred edges for part of the day.</p></div>
+    <div><div class="sun"><span class="on"></span><span class="on"></span><span class="on"></span></div><h3>Bright</h3><p>Right beside a south-facing window, with crisp shadows for four hours or more. Cacti, palms and figs ask for this.</p></div>
+  </div>
+</div></section>
+
+<footer id="visit" class="band"><div class="wrap">
+  <div><div class="big">The Fernery</div><p>A small greenhouse and plant shop. Free repotting in store with any planter.</p></div>
+  <div><h3>Shop</h3><p><a href="#shop">Indoor plants</a></p><p><a href="#shop">Pet-safe plants</a></p><p><a href="#light">Light guide</a></p></div>
+  <div><h3>Visit</h3><p>14 Glasshouse Lane</p><p>Tue to Sun, 9 am to 5 pm</p></div>
+  <div><h3>Ask a grower</h3><p><a href="tel:5555550142">(555) 555-0142</a></p><p>hello@fernery.example</p></div>
+</div></footer>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="Basket" aria-hidden="true">
+  <div class="dh"><h2>Your basket</h2><button class="close" id="close" type="button" aria-label="Close basket">✕</button></div>
+  <div class="ship" id="ship"></div>
+  <ul class="items" id="items"></ul>
+  <div class="df" id="df"></div>
+</aside>
+
+<script>
+{
+const P=[
+ {id:"mon",n:"Swiss cheese plant",l:"Monstera deliciosa",light:"Medium",care:"Easy",size:"Large",habit:"Upright",pet:false,price:58,pop:1,h:"26–32 in tall",pd:10,stock:14},
+ {id:"sna",n:"Snake plant",l:"Dracaena trifasciata 'Laurentii'",light:"Low",care:"Easy",size:"Medium",habit:"Upright",pet:false,price:32,pop:2,h:"20–24 in tall",pd:8,stock:22},
+ {id:"pot",n:"Golden pothos",l:"Epipremnum aureum",light:"Low",care:"Easy",size:"Small",habit:"Trailing",pet:false,price:18,pop:3,h:"Trails 12–16 in",pd:6,stock:40},
+ {id:"cal",n:"Calathea orbifolia",l:"Goeppertia orbifolia",light:"Medium",care:"Fussy",size:"Medium",habit:"Bushy",pet:true,price:42,pop:4,h:"16–20 in tall",pd:8,stock:3},
+ {id:"spi",n:"Spider plant",l:"Chlorophytum comosum 'Vittatum'",light:"Medium",care:"Easy",size:"Small",habit:"Trailing",pet:true,price:16,pop:5,h:"10–14 in wide",pd:6,stock:31},
+ {id:"fid",n:"Fiddle-leaf fig",l:"Ficus lyrata",light:"Bright",care:"Fussy",size:"Large",habit:"Upright",pet:false,price:86,pop:6,h:"48–55 in tall",pd:12,stock:5},
+ {id:"zz",n:"ZZ plant",l:"Zamioculcas zamiifolia",light:"Low",care:"Easy",size:"Medium",habit:"Upright",pet:false,price:38,was:44,pop:7,h:"22–26 in tall",pd:8,stock:18},
+ {id:"par",n:"Parlour palm",l:"Chamaedorea elegans",light:"Low",care:"Moderate",size:"Medium",habit:"Bushy",pet:true,price:34,pop:8,h:"20–24 in tall",pd:8,stock:25},
+ {id:"ech",n:"Echeveria",l:"Echeveria elegans",light:"Bright",care:"Easy",size:"Small",habit:"Rosette",pet:true,price:12,pop:9,h:"4–5 in wide",pd:4,stock:60},
+ {id:"bun",n:"Bunny ear cactus",l:"Opuntia microdasys",light:"Bright",care:"Easy",size:"Small",habit:"Upright",pet:false,price:14,pop:10,h:"6–8 in tall",pd:4,stock:0},
+ {id:"bos",n:"Boston fern",l:"Nephrolepis exaltata",light:"Medium",care:"Moderate",size:"Medium",habit:"Bushy",pet:true,price:26,pop:11,h:"16–20 in wide",pd:8,stock:12},
+ {id:"pep",n:"Baby rubber plant",l:"Peperomia obtusifolia",light:"Medium",care:"Easy",size:"Small",habit:"Bushy",pet:true,price:19,was:24,pop:12,h:"10–12 in tall",pd:6,stock:27},
+ {id:"str",n:"String of pearls",l:"Curio rowleyanus",light:"Bright",care:"Moderate",size:"Small",habit:"Trailing",pet:false,price:22,pop:13,h:"Trails 10–14 in",pd:6,stock:2},
+ {id:"bop",n:"Bird of paradise",l:"Strelitzia nicolai",light:"Bright",care:"Moderate",size:"Large",habit:"Upright",pet:false,price:79,pop:14,h:"40–48 in tall",pd:12,stock:7},
+ {id:"hea",n:"Heartleaf philodendron",l:"Philodendron hederaceum",light:"Low",care:"Easy",size:"Small",habit:"Trailing",pet:false,price:17,pop:15,h:"Trails 14–18 in",pd:6,stock:33},
+ {id:"ken",n:"Kentia palm",l:"Howea forsteriana",light:"Medium",care:"Moderate",size:"Large",habit:"Upright",pet:true,price:72,pop:16,h:"50–60 in tall",pd:12,stock:4},
+ {id:"hav",n:"Zebra haworthia",l:"Haworthiopsis attenuata",light:"Medium",care:"Easy",size:"Small",habit:"Rosette",pet:true,price:11,pop:17,h:"4–5 in tall",pd:4,stock:45,isNew:1},
+ {id:"alo",n:"Alocasia 'Polly'",l:"Alocasia × amazonica",light:"Medium",care:"Fussy",size:"Medium",habit:"Upright",pet:false,price:36,pop:18,h:"16–20 in tall",pd:6,stock:0},
+ {id:"cer",n:"Old man cactus",l:"Cephalocereus senilis",light:"Bright",care:"Easy",size:"Medium",habit:"Upright",pet:true,price:28,pop:19,h:"10–12 in tall",pd:6,stock:9},
+ {id:"pil",n:"Chinese money plant",l:"Pilea peperomioides",light:"Medium",care:"Easy",size:"Small",habit:"Bushy",pet:true,price:15,pop:20,h:"8–10 in tall",pd:6,stock:20,isNew:1}
+];
+const PL=[{n:"Grower pot",c:"#2b2c2e",add:0},{n:"Stone ceramic",c:"#d9d3c8",add:18},{n:"Terracotta",c:"#c4673f",add:12}];
+const G={light:["Low","Medium","Bright"],care:["Easy","Moderate","Fussy"],size:["Small","Medium","Large"],habit:["Upright","Bushy","Trailing","Rosette"]};
+const FREE=75,KEY="fernery-filters-v1";
+const blank=()=>({q:"",light:[],care:[],size:[],habit:[],pet:false,stk:false,sale:false,max:90,sort:"pop",bask:[],pl:{}});
+let S=blank();
+try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s)S={...S,...s}}catch(e){}
+S.bask=(S.bask||[]).map(b=>typeof b==="string"?{id:b,pl:0,q:1}:b).filter(b=>P.some(p=>p.id===b.id));
+if(!["pop","lo","hi","az"].includes(S.sort))S.sort="pop";
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const byId=Object.fromEntries(P.map(p=>[p.id,p]));
+
+/* ---------- studio plant renderer ---------- */
+const GR={gG:["#5ea566","#3b7b45","#2d6537","#21502a"],gD:["#3f7d47","#245a2e","#1a4523","#113318"],gL:["#a9cf57","#79ad3c","#629532","#4c7a27"],gB:["#c3d8cf","#9ec0b3","#8aae9f","#6f9486"],gS:["#5c8a4a","#3c6a32","#2f5a28","#22461d"],gC:["#7ea56f","#5a8551","#4b7444","#3a5f35"],gK:["#6eaa63","#4b8a48","#3d763c","#2c5c2d"],gP:["#6fa25a","#4d8443","#3f733a","#2f5b2c"]};
+$("defs").innerHTML=Object.entries(GR).map(([k,c])=>`<linearGradient id="${k}" x1="0" x2="1"><stop offset="0" stop-color="${c[0]}"/><stop offset=".49" stop-color="${c[1]}"/><stop offset=".51" stop-color="${c[2]}"/><stop offset="1" stop-color="${c[3]}"/></linearGradient>`).join("")+
+`<linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3f1ec"/><stop offset="1" stop-color="#e2ded6"/></linearGradient>
+<linearGradient id="floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d8d3c9"/><stop offset="1" stop-color="#e6e2da"/></linearGradient>
+<radialGradient id="shad"><stop offset="0" stop-color="#000" stop-opacity=".32"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+<linearGradient id="potsh" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".18"/><stop offset=".22" stop-color="#fff" stop-opacity=".22"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".32"/></linearGradient>
+<radialGradient id="soil" cy=".3"><stop offset="0" stop-color="#4a3626"/><stop offset="1" stop-color="#2a1d14"/></radialGradient>
+<radialGradient id="pearl" cx=".35" cy=".35"><stop offset="0" stop-color="#c9e39a"/><stop offset=".6" stop-color="#6fa046"/><stop offset="1" stop-color="#3f6d2a"/></radialGradient>
+<radialGradient id="pad" cx=".4" cy=".35"><stop offset="0" stop-color="#8dbb6e"/><stop offset="1" stop-color="#4c7d3e"/></radialGradient>`;
+const WALL="#ebe8e2",Rd=Math.PI/180,f=n=>Math.round(n*10)/10;
+const rnd=seed=>{let s=0;for(const c of seed)s=(s*31+c.charCodeAt(0))%2147483647;s=s||7;return()=>(s=s*16807%2147483647)/2147483647};
+const pt=(x,y,a,l)=>[x+Math.sin(a*Rd)*l,y-Math.cos(a*Rd)*l];
+function stem(x,y,a,l,bend,col="#4a7a3a",w=2.4){const [ex,ey]=pt(x,y,a,l),[cx,cy]=pt(x,y,a-bend,l*.55);return [`<path d="M${f(x)} ${f(y)}Q${f(cx)} ${f(cy)} ${f(ex)} ${f(ey)}" stroke="${col}" stroke-width="${w}" fill="none" stroke-linecap="round"/>`,ex,ey]}
+function shape(k,l,w){
+  if(k==="heart")return `M0 ${f(-l*.12)}C${f(w*.4)} ${f(l*.05)} ${f(w*1.05)} ${f(-l*.05)} ${f(w*.95)} ${f(-l*.4)}C${f(w*.85)} ${f(-l*.7)} ${f(w*.2)} ${f(-l*.9)} 0 ${-l}C${f(-w*.2)} ${f(-l*.9)} ${f(-w*.85)} ${f(-l*.7)} ${f(-w*.95)} ${f(-l*.4)}C${f(-w*1.05)} ${f(-l*.05)} ${f(-w*.4)} ${f(l*.05)} 0 ${f(-l*.12)}Z`;
+  if(k==="round")return `M0 0C${f(w*1.3)} ${f(-l*.05)} ${f(w*1.3)} ${f(-l*.95)} 0 ${-l}C${f(-w*1.3)} ${f(-l*.95)} ${f(-w*1.3)} ${f(-l*.05)} 0 0Z`;
+  if(k==="fiddle")return `M0 0C${f(w*.5)} 0 ${f(w*.7)} ${f(-l*.3)} ${f(w*.55)} ${f(-l*.45)}C${f(w*.5)} ${f(-l*.55)} ${f(w*1.1)} ${f(-l*.7)} ${f(w*.9)} ${f(-l*.9)}C${f(w*.7)} ${f(-l*1.02)} ${f(-w*.7)} ${f(-l*1.02)} ${f(-w*.9)} ${f(-l*.9)}C${f(-w*1.1)} ${f(-l*.7)} ${f(-w*.5)} ${f(-l*.55)} ${f(-w*.55)} ${f(-l*.45)}C${f(-w*.7)} ${f(-l*.3)} ${f(-w*.5)} 0 0 0Z`;
+  if(k==="arrow")return `M0 0L${w} ${f(l*.1)}C${f(w*.95)} ${f(-l*.45)} ${f(w*.4)} ${f(-l*.85)} 0 ${-l}C${f(-w*.4)} ${f(-l*.85)} ${f(-w*.95)} ${f(-l*.45)} ${-w} ${f(l*.1)}Z`;
+  return `M0 0C${f(w)} ${f(-l*.2)} ${f(w)} ${f(-l*.7)} 0 ${-l}C${-w} ${f(-l*.7)} ${-w} ${f(-l*.2)} 0 0Z`;
+}
+function leaf(x,y,a,k,l,w,g,extra="",rib=true){
+  return `<g transform="translate(${f(x)} ${f(y)}) rotate(${f(a)})"><path d="${shape(k,l,w)}" fill="url(#${g})"/>${rib?`<path d="M0 0L0 ${f(-l*.9)}" stroke="#fff" stroke-opacity=".2" stroke-width="1"/>`:""}${typeof extra==="function"?extra(l,w):extra}</g>`;
+}
+function frond(r,a,len,bend,droop,n,ll,lw,g,spread,rach="#557d3c"){
+  const x0=100,y0=142,[ex,ey0]=pt(x0,y0,a,len),ey=ey0+droop,[cx,cy]=pt(x0,y0,a-bend,len*.6);
+  let s=`<path d="M${x0} ${y0}Q${f(cx)} ${f(cy)} ${f(ex)} ${f(ey)}" stroke="${rach}" stroke-width="1.6" fill="none"/>`;
+  for(let k=2;k<=n;k++){const t=k/(n+1),u=1-t,px=u*u*x0+2*u*t*cx+t*t*ex,py=u*u*y0+2*u*t*cy+t*t*ey,tx=2*u*(cx-x0)+2*t*(ex-cx),ty=2*u*(cy-y0)+2*t*(ey-cy),ang=Math.atan2(tx,-ty)/Rd,sz=1-Math.abs(t-.45)*.9;
+    s+=leaf(px,py,ang+spread,"lance",ll*sz,lw*sz,g,"",false)+leaf(px,py,ang-spread,"lance",ll*sz,lw*sz,g,"",false)}
+  return s;
+}
+function vine(r,side,g,kind,beads){
+  const sx=100+side*(18+r()*16),ex=100+side*(44+r()*16),ey=170+r()*40;let s=`<path d="M${f(sx)} 143Q${f(ex+side*6)} 150 ${f(ex)} ${f(ey)}" stroke="#4d7a37" stroke-width="1.4" fill="none"/>`;
+  const n=beads?12:6;for(let k=1;k<=n;k++){const t=k/n,u=1-t,x=u*u*sx+2*u*t*(ex+side*6)+t*t*ex,y=u*u*143+2*u*t*150+t*t*ey;
+    s+=beads?`<circle cx="${f(x+side*(k%2?2.5:-2.5))}" cy="${f(y)}" r="3.4" fill="url(#pearl)"/>`:leaf(x,y,side*(120+r()*40),kind,13+r()*5,8+r()*2,g,kind==="heart"&&g==="gL"?(l,w)=>`<path d="M${f(-w*.3)} ${f(-l*.3)}q3 -6 2 -12" stroke="#eee59a" stroke-width="2" fill="none" opacity=".75"/>`:"")}
+  return s;
+}
+function plant(p){
+  const r=rnd(p.id);let b="",fr="";
+  switch(p.id){
+  case "mon":for(let i=0;i<7;i++){const a=-60+i*20+r()*8,[s,ex,ey]=stem(100,142,a,44+r()*34,a>0?14:-14);b+=s+leaf(ex,ey,a*1.05,"heart",42+r()*12,24+r()*5,i%3?"gG":"gD",(l,w)=>[.3,.5,.68].map(t=>{const e=w*(t<.4?.95:.95-(t-.4)*1.3);return `<path d="M${f(e)} ${f(-l*t)}L${f(w*.28)} ${f(-l*(t+.05))}M${f(-e)} ${f(-l*t)}L${f(-w*.28)} ${f(-l*(t+.05))}" stroke="${WALL}" stroke-width="2.2" stroke-linecap="round"/>`}).join(""))}break;
+  case "fid":b+=`<path d="M100 142C98 110 103 70 99 22" stroke="#7a5a3c" stroke-width="5" fill="none"/>`;for(let i=0;i<10;i++){const y=128-i*11,side=i%2?1:-1;b+=leaf(100+side*2,y,side*(48+r()*18),"fiddle",28+r()*8,15+r()*3,"gD",(l,w)=>[.3,.5,.7].map(t=>`<path d="M0 ${f(-l*t)}l${f(w*.7)} ${f(-l*.1)}M0 ${f(-l*t)}l${f(-w*.7)} ${f(-l*.1)}" stroke="#9fc38f" stroke-width=".9" opacity=".7"/>`).join(""))}b+=leaf(99,24,4,"fiddle",22,11,"gG");break;
+  case "bop":for(let i=0;i<7;i++){const a=-42+i*14+r()*6,[s,ex,ey]=stem(100,142,a,48+r()*44,a>0?6:-6,"#5d7d55",3);b+=s+leaf(ex,ey,a*1.2,"lance",50+r()*10,15,"gB",(l,w)=>`<path d="M${f(w*.8)} ${f(-l*.45)}l${f(-w*.55)} -2M${f(-w*.75)} ${f(-l*.62)}l${f(w*.5)} -2" stroke="${WALL}" stroke-width="2"/>`)}break;
+  case "alo":for(let i=0;i<6;i++){const a=-60+i*24+r()*8,[s,ex,ey]=stem(100,142,a,36+r()*32,a>0?10:-10,"#4d5f3f",2.6);b+=s+leaf(ex,ey,a*1.3,"arrow",40+r()*8,22+r()*4,"gD",(l,w)=>`<path d="${shape("arrow",l,w)}" fill="none" stroke="#e8efe0" stroke-width="1.2"/><path d="M0 0L0 ${-l}`+[.2,.42,.64].map(t=>`M0 ${f(-l*t)}L${f(w*.8)} ${f(-l*(t+.14))}M0 ${f(-l*t)}L${f(-w*.8)} ${f(-l*(t+.14))}`).join("")+`" stroke="#e8efe0" stroke-width="1.4" fill="none"/>`,false)}break;
+  case "sna":for(let i=0;i<9;i++){const x=82+i*4.5+r()*3,a=(i-4)*4+r()*4-2,l=72+r()*50,w=8+r()*3,d=shape("lance",l,w),id=`cs${i}`;
+    b+=`<g transform="translate(${f(x)} 143) rotate(${f(a)})"><clipPath id="${id}"><path d="${d}"/></clipPath><path d="${d}" fill="url(#gS)"/><g clip-path="url(#${id})">${Array.from({length:12},(_,k)=>`<path d="M${-w} ${f(-l*(k+1)/13)}q${f(w/2)} -4 ${w} 0t${w} 0" stroke="#17331a" stroke-width="2.2" fill="none" opacity=".55"/>`).join("")}</g><path d="${d}" fill="none" stroke="#d6cb5c" stroke-width="2.4"/></g>`}break;
+  case "spi":for(let i=0;i<22;i++){const side=i%2?1:-1,x=100+side*r()*8,h=40+r()*45,ex=100+side*(30+r()*55),ey=142-h*.25+r()*40;b+=`<path d="M${f(x)} 142Q${f(x+side*14)} ${f(142-h)} ${f(ex)} ${f(ey)}" stroke="#4f8a3f" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M${f(x)} 142Q${f(x+side*14)} ${f(142-h)} ${f(ex)} ${f(ey)}" stroke="#f1efd4" stroke-width="1.6" fill="none"/>`}
+    fr=`<path d="M130 142Q160 140 160 188" stroke="#d8d4a8" stroke-width="1.4" fill="none"/>`+Array.from({length:6},(_,i)=>`<path d="M160 188q${-8+i*3} -8 ${-12+i*5} -14" stroke="#4f8a3f" stroke-width="3" fill="none" stroke-linecap="round"/>`).join("");break;
+  case "zz":for(let i=0;i<7;i++){const a=-34+i*11+r()*5,len=70+r()*34,[s,ex,ey]=stem(100,142,a,len,a>0?5:-5,"#335c2c",3.2);b+=s;for(let k=0;k<7;k++){const t=.3+k*.1,[px,py]=pt(100,142,a,len*t);b+=leaf(px,py,a+48,"lance",15,6,"gD",`<path d="M-2 -4q1 -6 0 -9" stroke="#fff" stroke-opacity=".35" stroke-width="1.5" fill="none"/>`)+leaf(px,py,a-48,"lance",15,6,"gD")}b+=leaf(ex,ey,a,"lance",14,5.5,"gD")}break;
+  case "par":for(let i=0;i<8;i++){const a=-55+i*16+r()*6;b+=frond(r,a,55+r()*30,a>0?14:-14,10,12,18,3.2,"gK",62)}break;
+  case "ken":for(let i=0;i<7;i++){const a=-50+i*16+r()*6;b+=frond(r,a,85+r()*35,a>0?22:-22,22,14,24,3,"gK",105)}b=`<path d="M97 142L98 100M103 142L102 96" stroke="#6b5a3a" stroke-width="3"/>`+b;break;
+  case "bos":for(let i=0;i<18;i++){const a=-85+i*10+r()*6;b+=frond(r,a,48+r()*22,a>0?36:-36,22+r()*14,16,9,2.6,"gL",72,"#7aa142")}break;
+  case "pot":case "hea":{const g=p.id==="pot"?"gL":"gP",ex=g==="gL"?(l,w)=>`<path d="M${f(-w*.3)} ${f(-l*.3)}q3 -6 2 -12M${f(w*.35)} ${f(-l*.25)}q-2 -6 0 -10" stroke="#eee59a" stroke-width="2" fill="none" opacity=".75"/>`:"";
+    for(let i=0;i<12;i++){const a=-70+i*12+r()*8,[s,x,y]=stem(100,142,a,14+r()*26,a>0?-10:10,"#5a8a3e",1.6);b+=s+leaf(x,y,a*1.2,"heart",22+r()*6,13+r()*3,g,ex)}
+    for(let i=0;i<4;i++)fr+=vine(r,i%2?1:-1,g,"heart",false);break}
+  case "str":for(let i=0;i<26;i++){const x=72+r()*56,y=132+r()*10;b+=`<circle cx="${f(x)}" cy="${f(y)}" r="3.6" fill="url(#pearl)"/>`}for(let i=0;i<6;i++)fr+=vine(r,i%2?1:-1,"",null,true);break;
+  case "cal":for(let i=0;i<9;i++){const a=-72+i*18+r()*6,[s,ex,ey]=stem(100,142,a,30+r()*40,a>0?8:-8,"#5f7d4a",2);b+=s+leaf(ex,ey,a*1.1,"round",38+r()*8,17+r()*3,"gC",(l,w)=>[.22,.4,.58,.76].map(t=>{const k=Math.sqrt(1-(2*t-1)**2)*w*1.05;return `<path d="M0 ${f(-l*t)}L${f(k)} ${f(-l*(t+.1))}M0 ${f(-l*t)}L${f(-k)} ${f(-l*(t+.1))}" stroke="#cfe0c4" stroke-width="2.2" opacity=".55"/>`}).join(""))}break;
+  case "pep":for(let i=0;i<12;i++){const a=-70+i*12.5+r()*6,[s,ex,ey]=stem(100,142,a,18+r()*30,0,"#5e8048",3);b+=s+leaf(ex,ey,a,"round",22+r()*6,11+r()*2,"gD",(l,w)=>`<ellipse cx="${f(-w*.35)}" cy="${f(-l*.6)}" rx="2.5" ry="${f(l*.2)}" fill="#fff" opacity=".25"/>`)}break;
+  case "pil":b+=`<path d="M100 142C98 120 103 96 100 72" stroke="#6c8a4a" stroke-width="3" fill="none"/>`;for(let i=0;i<14;i++){const y=134-i*4.5,a=(i%2?1:-1)*(30+r()*60),[s,ex,ey]=stem(100,y,a,22+r()*18,a>0?-15:15,"#7a9a52",1.4),rr=9+r()*6;b+=s+`<ellipse cx="${f(ex)}" cy="${f(ey)}" rx="${f(rr)}" ry="${f(rr*.86)}" fill="url(#gG)"/><circle cx="${f(ex)}" cy="${f(ey)}" r="1.4" fill="#cfe3a8"/>`}break;
+  case "ech":{let s="";[[13,30],[11,24],[9,17],[6,10]].forEach(([n,l],k)=>{for(let i=0;i<n;i++)s+=leaf(0,0,i*360/n+k*14,"lance",l,l*.42,"gB",`<circle cy="${f(-l*.96)}" r="2" fill="#d27f93" opacity=".8"/>`,false)});b=`<g transform="translate(100 130) scale(1 .6)">${s}</g>`;break}
+  case "hav":for(let i=0;i<16;i++){const a=-75+i*10+r()*5,l=28+r()*14;b+=leaf(100,142,a,"lance",l,6,"gD",(L,w)=>Array.from({length:7},(_,k)=>`<path d="M${f(-w*.55)} ${f(-L*(k+1.5)/9)}h${f(w*1.1)}" stroke="#f1f1e8" stroke-width="1.4" stroke-dasharray="1.4 1.6"/>`).join(""),false)}break;
+  case "bun":[[100,104,24,34,0],[76,66,15,19,-28],[124,62,16,20,24],[102,52,12,15,4]].forEach(([x,y,rx,ry,a],k)=>{b+=`<g transform="rotate(${a} ${x} ${y})"><ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="url(#pad)"/>${Array.from({length:Math.round(rx*ry/14)},()=>{const t=r()*6.283,u=Math.sqrt(r())*.85;return `<circle cx="${f(x+Math.cos(t)*rx*u)}" cy="${f(y+Math.sin(t)*ry*u)}" r="1.2" fill="#f4e9b8"/>`}).join("")}</g>`});break;
+  case "cer":[[100,46,15],[125,96,9]].forEach(([x,top,hw])=>{b+=`<path d="M${x-hw} 142V${top+hw}a${hw} ${hw} 0 0 1 ${hw*2} 0V142z" fill="url(#gC)"/>`+[-.5,0,.5].map(o=>`<path d="M${f(x+o*hw)} 142V${top+4}" stroke="#2f5228" stroke-width="1" opacity=".5"/>`).join("")+Array.from({length:hw*3},()=>{const sx=x-hw+r()*hw*2,sy=top+r()*(142-top);return `<path d="M${f(sx)} ${f(sy)}q${f(r()*8-4)} 6 ${f(r()*6-3)} 13" stroke="#fff" stroke-width=".9" fill="none" opacity=".8"/>`}).join("")});break;
+  }
+  return [b,fr];
+}
+function pot(pl){
+  const c=PL[pl].c;let d,rim;
+  if(pl===1){d="M62 142h76v38q0 10-10 10H72q-10 0-10-10z";rim=`<ellipse cx="100" cy="142" rx="38" ry="4" fill="#c9c2b6"/>`}
+  else if(pl===2){d="M66 152h68l-6 38H72z";rim=`<path d="M60 140h80v13H60z" fill="${c}"/><path d="M60 140h80v13H60z" fill="url(#potsh)"/><path d="M60 153h80" stroke="#000" stroke-opacity=".2"/>`}
+  else{d="M64 146h72l-5 44H69z";rim=`<rect x="60" y="139" width="80" height="8" rx="2" fill="${c}"/><rect x="60" y="139" width="80" height="8" rx="2" fill="url(#potsh)"/>`}
+  const sp=pl===1?Array.from({length:30},(_,i)=>`<circle cx="${64+(i*37)%72}" cy="${146+(i*53)%40}" r=".7" fill="#8f877a" opacity=".6"/>`).join(""):"";
+  return `<ellipse cx="100" cy="191" rx="58" ry="8" fill="url(#shad)"/><path d="${d}" fill="${c}"/>${sp}<path d="${d}" fill="url(#potsh)"/>${rim}<ellipse cx="100" cy="142.5" rx="${pl===2?37:34}" ry="3" fill="url(#soil)"/>`;
+}
+const cache={};
+function art(id,pl){const k=id+pl;if(cache[k])return cache[k];const p=byId[id],[b,fr]=plant(p);
+  return cache[k]=`<svg viewBox="0 0 200 200" preserveAspectRatio="xMidYMax slice" role="img" aria-label="${esc(p.n)} in a ${PL[pl].n.toLowerCase()}"><rect width="200" height="200" fill="url(#wall)"/><rect y="176" width="200" height="24" fill="url(#floor)"/>${b}${pot(pl)}${fr}</svg>`}
+
+/* ---------- filtering ---------- */
+const match=(p,skip)=>{
+  const q=S.q.trim().toLowerCase();
+  if(q&&!(p.n+" "+p.l).toLowerCase().includes(q))return false;
+  for(const k in G)if(k!==skip&&S[k].length&&!S[k].includes(p[k]))return false;
+  if(S.pet&&!p.pet)return false;
+  if(S.stk&&!p.stock)return false;
+  if(S.sale&&!p.was)return false;
+  return p.price<=S.max;
+};
+function renderOpts(){
+  document.querySelectorAll(".opts").forEach(box=>{const k=box.dataset.g;
+    box.innerHTML=G[k].map(v=>{const c=P.filter(p=>p[k]===v&&match(p,k)).length,on=S[k].includes(v);
+      return `<button type="button" class="chip" data-k="${k}" data-v="${v}" aria-pressed="${on}" ${!c&&!on?"disabled":""}>${v} <span>${c}</span></button>`}).join("")});
+}
+function card(p){
+  const pl=S.pl[p.id]||0,pr=p.price+PL[pl].add,out=!p.stock;
+  const badge=out?`<span class="badge">Sold out</span>`:p.was?`<span class="badge sale">Save $${p.was-p.price}</span>`:p.pop<=3?`<span class="badge">Bestseller</span>`:p.isNew?`<span class="badge">New</span>`:"";
+  const stock=out?`<span class="stock">Back in spring</span>`:p.stock<=5?`<span class="stock">Only ${p.stock} left</span>`:"";
+  return `<li class="tag${out?" out":""}" data-card="${p.id}"><div class="art">${art(p.id,pl)}${badge}</div>
+  <div class="body"><h4>${esc(p.n)}</h4><div class="lat">${esc(p.l)}</div>
+  <div class="dim">${esc(p.h)} · ${p.pd} in pot</div>
+  <div class="meta"><i>${p.light} light</i><i>${p.care} care</i>${p.pet?'<i class="pet">Pet safe</i>':""}</div>
+  <div class="sw" role="group" aria-label="Planter">${PL.map((x,i)=>`<button type="button" data-pl="${i}" data-id="${p.id}" style="background:${x.c}" aria-pressed="${i===pl}" aria-label="${x.n}${x.add?`, add $${x.add}`:""}" title="${x.n}"></button>`).join("")}<span>${PL[pl].n}${PL[pl].add?` +$${PL[pl].add}`:""}</span></div>
+  ${stock}<div class="buy"><span class="price">$${pr}${p.was?`<s>$${p.was+PL[pl].add}</s>`:""}</span><button type="button" class="add" data-id="${p.id}" ${out?"disabled":""} aria-label="${out?"Sold out":"Add "+esc(p.n)+" to basket"}">${out?"Sold out":"Add"}</button></div></div></li>`;
+}
+function render(){
+  $("q").value=S.q;$("max").value=S.max;$("maxv").textContent="$"+S.max;$("pet").checked=S.pet;$("stk").checked=S.stk;$("sale").checked=S.sale;$("sort").value=S.sort;
+  renderOpts();
+  const list=P.filter(p=>match(p)).sort({pop:(a,b)=>a.pop-b.pop,lo:(a,b)=>a.price-b.price,hi:(a,b)=>b.price-a.price,az:(a,b)=>a.n.localeCompare(b.n)}[S.sort]);
+  $("n").textContent=`${list.length} of ${P.length} plants`;
+  $("grid").innerHTML=list.length?list.map(card).join(""):`<li class="empty"><h3>No plants match all of that</h3><p>Try a wider price or fewer filters.</p><button type="button" class="x clr" data-clear="all">Clear all filters</button></li>`;
+  const act=[];
+  if(S.q)act.push(["q","",`“${esc(S.q)}”`]);
+  for(const k in G)S[k].forEach(v=>act.push([k,v,`${v}${k==="light"?" light":k==="care"?" care":""}`]));
+  if(S.pet)act.push(["pet","","Pet safe"]);if(S.stk)act.push(["stk","","In stock"]);if(S.sale)act.push(["sale","","On sale"]);
+  if(S.max<90)act.push(["max","",`Under $${S.max}`]);
+  $("act").innerHTML=act.length?act.map(([k,v,t])=>`<button type="button" class="x" data-rm="${k}" data-v="${esc(v)}" aria-label="Remove filter ${t}">${t} ✕</button>`).join("")+`<button type="button" class="x clr" data-clear="all">Clear all</button>`:"";
+  $("fc").textContent=act.length||"";
+  renderCart();save();
+}
+function renderCart(){
+  const lines=S.bask.map(b=>{const p=byId[b.id];return {...b,p,each:p.price+PL[b.pl].add}}),
+    sub=lines.reduce((s,x)=>s+x.each*x.q,0),cnt=lines.reduce((s,x)=>s+x.q,0),left=FREE-sub,ship=!cnt||left<=0?0:9.95;
+  $("bc").textContent=cnt;
+  $("ship").innerHTML=!cnt?"Spend $75 for free delivery.":left>0?`You're <strong>$${left.toFixed(2)}</strong> away from free delivery.`:"<strong>Your order ships free.</strong>";
+  $("ship").innerHTML+=`<div class="bar"><i style="width:${Math.min(100,sub/FREE*100)}%"></i></div>`;
+  $("items").innerHTML=lines.length?lines.map((x,i)=>`<li><div class="thumb">${art(x.id,x.pl)}</div><div><b>${esc(x.p.n)}</b><small>${PL[x.pl].n} · ${x.p.pd} in pot</small>
+    <div class="qty"><button type="button" data-q="${i}" data-d="-1" aria-label="One fewer">−</button><span>${x.q}</span><button type="button" data-q="${i}" data-d="1" aria-label="One more" ${x.q>=x.p.stock?"disabled":""}>+</button></div></div>
+    <div class="lp">$${(x.each*x.q).toFixed(2)}<button type="button" class="rm" data-rmi="${i}">Remove</button></div></li>`).join(""):`<li class="dempty" style="display:block;border:0">Your basket is empty. Plants you add appear here.</li>`;
+  $("df").innerHTML=cnt?`<div class="row"><span>Subtotal (${cnt} item${cnt>1?"s":""})</span><span>$${sub.toFixed(2)}</span></div><div class="row"><span>Delivery</span><span>${ship?"$"+ship.toFixed(2):"Free"}</span></div><div class="row t"><span>Total</span><span>$${(sub+ship).toFixed(2)}</span></div><button class="co" type="button" id="co">Checkout</button><small id="con">Taxes calculated at checkout.</small>`:"";
+}
+const openCart=o=>{document.body.classList.toggle("cart",o);$("drawer").setAttribute("aria-hidden",!o);if(o)$("close").focus()};
+
+document.addEventListener("click",e=>{
+  const t=e.target,c=t.closest(".chip");
+  if(c){const {k,v}=c.dataset;S[k]=S[k].includes(v)?S[k].filter(x=>x!==v):[...S[k],v];render();return}
+  const sw=t.closest("[data-pl]");
+  if(sw){S.pl[sw.dataset.id]=+sw.dataset.pl;const li=sw.closest("li");li.outerHTML=card(byId[sw.dataset.id]);save();const nb=document.querySelector(`[data-card="${sw.dataset.id}"] [data-pl="${sw.dataset.pl}"]`);nb&&nb.focus();return}
+  const a=t.closest(".add");
+  if(a){const id=a.dataset.id,pl=S.pl[id]||0,ex=S.bask.find(b=>b.id===id&&b.pl===pl);if(ex){if(ex.q<byId[id].stock)ex.q++}else S.bask.push({id,pl,q:1});render();openCart(true);return}
+  const q=t.closest("[data-q]");
+  if(q){const b=S.bask[+q.dataset.q];b.q+=+q.dataset.d;if(b.q<1)S.bask.splice(+q.dataset.q,1);renderCart();save();return}
+  const ri=t.closest("[data-rmi]");
+  if(ri){S.bask.splice(+ri.dataset.rmi,1);renderCart();save();return}
+  if(t.closest("#co")){$("con").textContent="Sample shop: checkout isn't connected, so nothing is charged.";return}
+  const rm=t.closest("[data-rm]");
+  if(rm){const {rm:k,v}=rm.dataset;if(k==="q")S.q="";else if(["pet","stk","sale"].includes(k))S[k]=false;else if(k==="max")S.max=90;else S[k]=S[k].filter(x=>x!==v);render();return}
+  if(t.closest("[data-clear]")){S={...blank(),sort:S.sort,bask:S.bask,pl:S.pl};render()}
+});
+let qt;
+$("q").addEventListener("input",e=>{clearTimeout(qt);qt=setTimeout(()=>{S.q=e.target.value;const pos=e.target.selectionStart;render();$("q").focus();$("q").setSelectionRange(pos,pos)},150)});
+$("max").addEventListener("input",e=>{S.max=+e.target.value;render()});
+["pet","stk","sale"].forEach(k=>$(k).addEventListener("change",e=>{S[k]=e.target.checked;render()}));
+$("sort").addEventListener("change",e=>{S.sort=e.target.value;render()});
+$("ftog").addEventListener("click",e=>{const open=$("rail").classList.toggle("open");e.currentTarget.setAttribute("aria-expanded",open)});
+$("bask").addEventListener("click",()=>openCart(true));
+$("close").addEventListener("click",()=>openCart(false));
+$("scrim").addEventListener("click",()=>openCart(false));
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&document.body.classList.contains("cart")){openCart(false);$("bask").focus()}});
+render();
+}
+</script>
+</body>
+</html>

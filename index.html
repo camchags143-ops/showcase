@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Splash Page</title>
+<meta name="claude:search" content="A one-screen showcase of four websites and a golf game, all made with Claude. Each project is a coloured tile with a screenshot; tapping one opens the real, working site inside the page, with buttons to step to the next. Bright colour-block portfolio wall for presenting to a class.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#131416);--ink:light-dark(#17191b,#f4f4f1)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.3 Archivo,Helvetica,Arial,sans-serif;overflow:hidden}
+h1,p{margin:0}
+h1,b{font-weight:800;font-stretch:118%;letter-spacing:-.025em;line-height:1.05}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+:focus-visible{outline:4px solid #fff;outline-offset:-6px;box-shadow:inset 0 0 0 8px #17191b}
+#wall{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) minmax(84px,21%)}
+header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 32px;padding:clamp(12px,2.2vh,24px) max(2.4vw,16px)}
+h1{font-size:clamp(26px,min(5.4vh,8vw),52px)}
+#sites{display:grid;grid-template:repeat(2,minmax(0,1fr))/repeat(2,minmax(0,1fr))}
+.site{display:flex;flex-direction:column;gap:clamp(8px,1.6vh,16px);padding:clamp(10px,1.9vh,20px) max(2.4vw,12px) 0;text-align:left;background:var(--c);color:var(--t);overflow:hidden}
+.site b,#golf b{display:block;font-size:clamp(17px,min(2.9vh,2.1vw),30px)}
+.site span{font-size:clamp(14px,2vh,18px)}
+.site img{display:block;flex:1;width:100%;min-height:0;height:0;object-fit:cover;object-position:0% var(--y,0%);border-radius:8px 8px 0 0;box-shadow:0 10px 30px #0006;transition:transform .25s}
+.site:hover img{transform:scale(1.035);transform-origin:50% 100%}
+#golf{position:relative;display:flex;align-items:center;padding:0 max(2.4vw,12px);text-align:left;background:#5d9a35 url(img/golf.jpg) 42% 45%/cover}
+#golf div{padding:clamp(10px,1.8vh,18px) clamp(14px,1.6vw,24px);border-radius:8px;background:#0b4a35;color:#fff}
+#golf:hover div{background:#0f5f45}
+#show{position:fixed;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr);background:#17191b;color:#fff}
+#show[hidden]{display:none}
+nav{display:flex;align-items:center;gap:8px;padding:8px max(1vw,8px)}
+nav b{flex:1;text-align:center;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+nav button{min-height:44px;padding:0 16px;border-radius:6px;background:#33373b;font-weight:700}
+nav button:hover{background:#4a5056}
+iframe{width:100%;height:100%;border:0;background:#fff}
+@media(max-aspect-ratio:1/1){#wall{grid-template-rows:auto minmax(0,1fr) minmax(84px,16%)}.site b,#golf b{font-size:clamp(17px,2.9vw,28px)}}
+@media(max-width:600px){.site span{font-size:13px}nav button{padding:0 12px}#golf{background-position:12% 45%}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main id="wall">
+<header><h1>Splash Page</h1><p>Four sites and a game, all made with Claude. Tap one to open it.</p></header>
+<div id="sites"></div>
+<button id="golf" data-i="4"><div><b>Island Golf</b>And a game you can play</div></button>
+</main>
+<section id="show" aria-label="Open project" hidden>
+<nav><button id="back">Back to all</button><b id="name" aria-live="polite"></b><button id="prev">Previous</button><button id="next">Next</button></nav>
+<div id="frame"></div>
+</section>
+<script>
+{
+// folder, name, short line, tile colour, text colour, how far down the screenshot to look
+const P=[
+['fourground','Fourground','Menswear store','#dfc48f','#17191b','0%'],
+['brain','Brain Explorer','Tap a part, learn what it does','#f2a99b','#2a1115','0%'],
+['fernery','The Fernery','Plant shop with filters','#0f3d2e','#fff','50%'],
+['daily-hub','Daily Hub','Tasks, water, focus, habits','#2340d6','#fff','0%'],
+['golf','Island Golf']];
+const $=i=>document.getElementById(i);let at=0;
+$('sites').innerHTML=P.slice(0,4).map(([f,n,s,c,t,y],i)=>`<button class="site" data-i="${i}" style="--c:${c};--t:${t};--y:${y}"><div><b>${n}</b><span>${s}</span></div><img src="img/${f}.jpg" alt=""></button>`).join('');
+const open=i=>{at=(i+P.length)%P.length;const f=document.createElement('iframe');f.src=`sites/${P[at][0]}/index.html`;f.title=P[at][1];f.onload=()=>f.focus();
+ $('frame').replaceChildren(f);$('name').textContent=P[at][1];$('wall').inert=true;$('show').hidden=false};
+const close=()=>{$('show').hidden=true;$('frame').replaceChildren();$('wall').inert=false;document.querySelector(`[data-i="${at}"]`).focus({focusVisible:false})};
+$('wall').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b)open(+b.dataset.i)});
+$('back').onclick=close;$('prev').onclick=()=>open(at-1);$('next').onclick=()=>open(at+1);
+addEventListener('keydown',e=>{if($('show').hidden)return;if(e.key==='Escape')close();if(e.key==='ArrowRight')open(at+1);if(e.key==='ArrowLeft')open(at-1)});
+}
+</script>
+</body>
+</html>

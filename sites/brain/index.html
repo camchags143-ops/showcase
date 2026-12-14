@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Human Brain Explorer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, clear, curious — a good science-museum guide.
+   IDEA: an anatomy atlas plate you can touch.
+   PICTURE: a large hand-drawn brain, outside and see-through views, each part clickable.
+   COLOUR and TYPE: white plate on a blush field; each region its own atlas colour; Source Serif 4 + Inter.
+   LAYOUT: brain big on the left, explanation card on the right; full written guide below. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#111317);--field:light-dark(#f6e7e4,#1c1519);--card:light-dark(#ffffff,#191b20);
+--ink:light-dark(#1b1a1f,#ecebee);--soft:light-dark(#5b5862,#a9a6b0);--line:light-dark(#e6dcdb,#2c2a31);
+--tissue:light-dark(#f3dcd7,#3a2b31);--tissue2:light-dark(#e9c8c1,#4a363e);--halo:light-dark(#ffffff,#16181c);--accent:#c2405a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Source Serif 4",Georgia,serif;line-height:1.08;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,5vw,50px)}h2{font-size:clamp(26px,3.4vw,34px)}h3{font-size:22px}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{background:var(--field);padding-bottom:0}
+.lede{max-width:62ch;color:var(--soft);font-size:17px;margin:12px 0 0}
+.stats{display:flex;flex-wrap:wrap;gap:10px 28px;margin:18px 0 0;padding:0;list-style:none;font-size:14px;color:var(--soft)}
+.stats b{display:block;font:700 22px "Source Serif 4",serif;color:var(--ink)}
+.explore{background:var(--field)}
+.grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:24px;align-items:start}
+.plate{background:var(--card);border-radius:18px;padding:14px;box-shadow:0 1px 0 var(--line),0 12px 30px -18px rgba(80,30,40,.35)}
+.tabs{display:flex;gap:6px;background:var(--field);padding:4px;border-radius:12px;width:max-content;max-width:100%}
+.tabs button,.chips button{font:500 15px Inter,sans-serif;color:var(--ink);background:none;border:0;border-radius:9px;min-height:44px;padding:0 16px;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+button:focus-visible,.pt:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.fig{position:relative;aspect-ratio:600/440;margin-top:10px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.pt{cursor:pointer;transition:opacity .2s,filter .2s;stroke:var(--halo);stroke-width:2}
+.pt:hover{filter:brightness(1.08)}
+.has-sel .pt:not(.sel){opacity:.42}
+.pt.sel{stroke:var(--ink);stroke-width:3}
+.lbl{font:600 17px Inter,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--halo);stroke-width:5px;stroke-linejoin:round;pointer-events:none}
+.ld{stroke:var(--ink);stroke-width:1.4;opacity:.6;pointer-events:none}
+.np{pointer-events:none}
+#vOut[hidden],#vIn[hidden]{display:none}
+.hint{font-size:14px;color:var(--soft);margin:8px 4px 4px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chips button{border:1px solid var(--line);display:flex;align-items:center;gap:8px;padding:0 12px;font-size:14px}
+.chips button[aria-pressed=true]{border-color:var(--ink);background:var(--field)}
+.dot{width:12px;height:12px;border-radius:50%;flex:none}
+.panel{background:var(--card);border-radius:18px;padding:24px;box-shadow:0 1px 0 var(--line),0 12px 30px -18px rgba(80,30,40,.35)}
+@media(min-width:900px){.panel{position:sticky;top:20px}}
+.panel .tag{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--soft);margin-bottom:6px}
+.panel h2{margin-bottom:10px}
+.where{color:var(--soft);margin:0 0 14px;font-size:15px}
+.big{font-size:17px;margin:0 0 14px}
+h4{font:600 13px Inter,sans-serif;color:var(--soft);margin:18px 0 6px}
+ul.jobs{margin:0;padding-left:20px}ul.jobs li{margin:4px 0}
+.fact{margin-top:18px;padding:14px 16px;border-radius:12px;background:var(--field);font-size:15px}
+.guide h2{margin-bottom:8px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:18px;margin-top:22px}
+.card{border:1px solid var(--line);border-radius:16px;padding:20px;scroll-margin-top:20px}
+.card h3{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.card p{margin:6px 0}
+.card .where{margin:0 0 8px}
+.card ul{margin:4px 0;padding-left:20px;font-size:15px}
+.sub{margin-top:44px}
+footer{color:var(--soft);font-size:14px;border-top:1px solid var(--line)}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.lbl{font-size:20px}.panel{padding:18px}}
+@media(prefers-reduced-motion:reduce){.pt{transition:none}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <h1>The human brain, part by part</h1>
+  <p class="lede">Tap any region of the brain to learn where it is, what it does, and what happens when it's damaged. Switch to the inside view to see the deep structures hidden in the middle.</p>
+  <ul class="stats">
+    <li><b>~1.3–1.4 kg</b>adult weight</li>
+    <li><b>~86 billion</b>neurons</li>
+    <li><b>~2%</b>of body weight</li>
+    <li><b>~20%</b>of the body's energy</li>
+  </ul>
+</div></header>
+
+<section class="band explore"><div class="wrap grid">
+  <div class="plate">
+    <div class="tabs" role="tablist" aria-label="Brain view">
+      <button role="tab" id="tOut" aria-selected="true">Outside view</button>
+      <button role="tab" id="tIn" aria-selected="false">Inside view</button>
+    </div>
+    <div class="fig">
+      <svg viewBox="0 0 600 440" id="svg" aria-label="Diagram of the human brain, seen from the left side">
+        <defs>
+          <clipPath id="cb"><path id="cbp" d="M95 250C70 200 80 130 140 95C200 55 300 45 380 60C460 75 520 120 535 190C548 245 530 290 495 305C470 315 445 305 420 300C390 320 340 335 290 330C250 345 200 330 180 300C150 295 110 285 95 250Z"/></clipPath>
+          <clipPath id="cc"><ellipse cx="480" cy="335" rx="66" ry="44"/></clipPath>
+          <radialGradient id="sh" cx=".38" cy=".3" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".32"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".22"/></radialGradient>
+        </defs>
+
+        <g id="vOut">
+          <ellipse cx="320" cy="425" rx="230" ry="10" fill="#000" opacity=".07"/>
+          <path class="pt" data-id="brainstem" fill="#c47aa0" d="M372 292C368 330 378 372 372 432L412 432C406 380 418 335 420 292Z"/>
+          <ellipse class="pt" data-id="cerebellum" fill="#3aa98c" cx="480" cy="335" rx="66" ry="44"/>
+          <g clip-path="url(#cc)" class="np" fill="none" stroke="#000" stroke-opacity=".22" stroke-width="2.5">
+            <path d="M405 322C440 310 500 310 548 324M405 340C440 330 500 332 548 342M408 357C445 350 495 352 546 360M415 373C450 368 490 370 540 376"/>
+          </g>
+          <g clip-path="url(#cb)">
+            <polygon class="pt" data-id="frontal" fill="#e8705b" points="0,0 310,0 300,48 255,215 150,265 0,300"/>
+            <polygon class="pt" data-id="parietal" fill="#f0b43f" points="310,0 490,0 470,180 360,215 255,215 300,48"/>
+            <polygon class="pt" data-id="occipital" fill="#8a74c4" points="490,0 600,0 600,440 430,300 470,180"/>
+            <polygon class="pt" data-id="temporal" fill="#4f9fdc" points="150,265 255,215 360,215 470,180 430,300 400,440 0,440 0,300"/>
+            <rect class="np" x="60" y="40" width="500" height="310" fill="url(#sh)"/>
+            <g class="np" fill="none" stroke="#000" stroke-opacity=".2" stroke-width="2.5" stroke-linecap="round">
+              <path d="M120 160C150 140 170 170 200 150M150 110C180 120 190 95 225 100M135 210C165 200 190 225 225 200M195 245C215 228 235 240 245 222M240 70C255 90 270 75 285 90"/>
+              <path d="M330 80C360 95 380 70 410 85M330 140C360 150 390 130 425 150M350 190C380 175 400 195 445 175"/>
+              <path d="M190 292C230 280 260 300 300 286M260 256C300 246 330 266 375 246M330 300C360 290 390 305 420 290"/>
+              <path d="M480 110C500 130 490 160 515 175M470 230C495 242 505 222 528 240M455 270C475 280 490 268 505 285"/>
+            </g>
+          </g>
+          <path class="np" fill="none" stroke="#000" stroke-opacity=".38" stroke-width="3.5" stroke-linecap="round" d="M305 52C290 100 285 120 270 160C262 185 262 200 255 215M150 262C200 245 240 240 270 228C310 215 340 218 370 212"/>
+          <use href="#cbp" class="np" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="2"/>
+          <text class="lbl" x="175" y="160" text-anchor="middle">Frontal lobe</text>
+          <text class="lbl" x="385" y="125" text-anchor="middle">Parietal lobe</text>
+          <text class="lbl" x="300" y="278" text-anchor="middle">Temporal lobe</text>
+          <text class="lbl" x="505" y="215" text-anchor="middle">Occipital</text>
+          <text class="lbl" x="490" y="345" text-anchor="middle">Cerebellum</text>
+          <text class="lbl" x="362" y="410" text-anchor="end">Brainstem</text>
+          <text class="lbl" x="70" y="80" style="font-size:14px;font-weight:500">← front</text>
+        </g>
+
+        <g id="vIn" hidden>
+          <ellipse cx="320" cy="425" rx="230" ry="10" fill="#000" opacity=".07"/>
+          <use href="#cbp" fill="var(--tissue)" stroke="var(--tissue2)" stroke-width="10"/>
+          <g clip-path="url(#cb)" class="np" fill="none" stroke="var(--tissue2)" stroke-width="3" stroke-linecap="round">
+            <path d="M120 170C150 150 170 180 195 160M150 115C180 125 200 100 230 108M330 75C360 90 390 65 420 85M450 120C470 140 480 160 505 170M480 250C500 245 510 260 525 250M130 230C150 215 170 240 190 220"/>
+          </g>
+          <path class="pt" data-id="corpus" fill="#e0a24f" d="M200 170C230 120 380 115 420 165C425 180 410 190 400 180C370 145 250 150 222 190C212 200 195 190 200 170Z"/>
+          <ellipse class="pt" data-id="basal" fill="#7a8fd6" cx="262" cy="205" rx="20" ry="15"/>
+          <ellipse class="pt" data-id="thalamus" fill="#d4678a" cx="320" cy="200" rx="36" ry="22"/>
+          <ellipse class="pt" data-id="hypothalamus" fill="#e5884f" cx="285" cy="240" rx="20" ry="13"/>
+          <path class="np" stroke="#b35c8c" stroke-width="4" d="M281 252L276 262"/>
+          <circle class="pt" data-id="pituitary" fill="#b35c8c" cx="275" cy="268" r="9"/>
+          <ellipse class="pt" data-id="amygdala" fill="#d9524e" cx="238" cy="292" rx="12" ry="9"/>
+          <path class="pt" data-id="hippocampus" fill="#3fa7b5" d="M250 300C270 312 310 312 330 292C334 284 324 282 320 288C305 302 275 302 256 292C250 289 246 296 250 300Z"/>
+          <ellipse class="pt" data-id="midbrain" fill="#cf8fb2" cx="370" cy="262" rx="18" ry="14"/>
+          <ellipse class="pt" data-id="pons" fill="#b8689a" cx="384" cy="302" rx="26" ry="22"/>
+          <path class="pt" data-id="medulla" fill="#9c5683" d="M368 322C366 360 374 395 372 432L404 432C402 395 410 360 406 322Z"/>
+          <ellipse class="pt" data-id="cerebellum" fill="#3aa98c" cx="480" cy="335" rx="66" ry="44"/>
+          <g clip-path="url(#cc)" class="np" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="2.5" stroke-linecap="round">
+            <path d="M430 335L520 335M455 335L495 305M465 335L520 315M455 335L500 365M470 335L530 352M445 335L470 300M445 335L470 372"/>
+          </g>
+          <g class="ld"><path d="M300 128V100M262 205L170 180M357 205L452 215M276 243L170 236M268 270L170 274M228 294L170 312M288 306L268 352M388 263L460 258M370 310L352 340M380 390L352 418M500 370L520 398"/></g>
+          <text class="lbl" x="300" y="94" text-anchor="middle">Corpus callosum</text>
+          <text class="lbl" x="164" y="184" text-anchor="end">Basal ganglia</text>
+          <text class="lbl" x="456" y="220">Thalamus</text>
+          <text class="lbl" x="164" y="241" text-anchor="end">Hypothalamus</text>
+          <text class="lbl" x="164" y="279" text-anchor="end">Pituitary</text>
+          <text class="lbl" x="164" y="317" text-anchor="end">Amygdala</text>
+          <text class="lbl" x="268" y="370" text-anchor="middle">Hippocampus</text>
+          <text class="lbl" x="465" y="262">Midbrain</text>
+          <text class="lbl" x="348" y="348" text-anchor="end">Pons</text>
+          <text class="lbl" x="348" y="425" text-anchor="end">Medulla</text>
+          <text class="lbl" x="522" y="412">Cerebellum</text>
+        </g>
+      </svg>
+    </div>
+    <p class="hint" id="hint">Tap a colored region, or pick a part below.</p>
+    <div class="chips" id="chips"></div>
+  </div>
+  <article class="panel" id="panel" aria-live="polite"></article>
+</div></section>
+
+<section class="band guide"><div class="wrap">
+  <h2>Full guide to every part</h2>
+  <p class="lede">Everything from the explorer, written out in one place. The big outer layer (the cerebrum) splits into two hemispheres, each with four lobes. Below and inside sit the structures that run emotion, memory, hormones and survival.</p>
+  <div class="sub"><h3>Outer brain</h3><div class="cards" id="gOut"></div></div>
+  <div class="sub"><h3>Inner brain and brainstem</h3><div class="cards" id="gIn"></div></div>
+</div></section>
+
+<footer class="band"><div class="wrap">
+  A simplified teaching diagram: shapes and positions are approximate, and the inside view shows deep structures together that would not all appear in a single real slice. For learning only, not medical advice.
+</div></footer>
+
+<script>
+{
+const P={
+frontal:{n:"Frontal lobe",c:"#e8705b",w:"The front of the brain, behind your forehead, back to the central sulcus (the deep groove across the top).",d:"Your brain's planner and decision-maker. It handles thinking ahead, controlling impulses, solving problems and moving your body on purpose.",j:["Prefrontal cortex: planning, judgment, focus and personality","Primary motor cortex: sends the signals that move your muscles","Broca's area (usually left side): producing speech","Working memory: holding information in mind for a few seconds"],x:"Changes in personality or behaviour, poor judgment, trouble planning, weakness on the opposite side of the body, or difficulty getting words out (Broca's aphasia).",f:"The prefrontal cortex is one of the last areas to finish maturing, continuing to develop into the mid-20s."},
+parietal:{n:"Parietal lobe",c:"#f0b43f",w:"The top and upper back of the head, just behind the central sulcus.",d:"Makes sense of touch and builds your sense of where your body, and the things around you, are in space.",j:["Somatosensory cortex: touch, pressure, temperature and pain","Proprioception: knowing where your limbs are without looking","Spatial awareness and navigation","Reading, writing and working with numbers"],x:"Numbness, trouble judging distances, getting lost, difficulty with maths or writing, or 'neglect': ignoring one side of space, most often after right-side damage.",f:"Your body is mapped onto the somatosensory cortex like a stretched little figure (the 'homunculus'): hands and lips get far more space than your whole back."},
+temporal:{n:"Temporal lobe",c:"#4f9fdc",w:"The sides of the head, above the ears, below the lateral sulcus (the long side groove).",d:"Processes sound and language and helps store memories. The hippocampus and amygdala sit on its inner side.",j:["Auditory cortex: hearing","Wernicke's area (usually left side): understanding language","Recognising faces and objects","Forming long-term memories together with the hippocampus"],x:"Trouble hearing or understanding speech (Wernicke's aphasia), memory loss, or difficulty recognising faces. It's also the most common starting point of focal epilepsy in adults.",f:"In the 1950s, neurosurgeon Wilder Penfield found that gently stimulating the temporal lobe during surgery could make patients relive vivid memories or hear music."},
+occipital:{n:"Occipital lobe",c:"#8a74c4",w:"The back of the head.",d:"Your visual centre. It turns signals from the eyes into edges, shapes, colours and motion.",j:["Primary visual cortex (V1): edges, light and orientation","Specialised areas for colour, motion and depth","Sends 'what is it' information to the temporal lobe and 'where is it' information to the parietal lobe"],x:"Blind spots or loss of half the visual field, visual hallucinations, or trouble recognising what you see even though the eyes themselves work.",f:"Each side sees the opposite half of the world: everything in your left visual field is processed by the right occipital lobe."},
+cerebellum:{n:"Cerebellum",c:"#3aa98c",w:"Tucked under the back of the brain, behind the brainstem. Its name means 'little brain'.",d:"Fine-tunes movement, balance and timing so your actions come out smooth and accurate.",j:["Balance and posture","Coordination and timing of movements","Learning motor skills like riding a bike or typing","Some roles in attention and language"],x:"Clumsy, shaky movements (ataxia), unsteady walking, slurred speech and trouble with fine tasks. Alcohol temporarily dampens it, which is why drinking makes people stagger.",f:"It's only about 10% of the brain's volume but holds roughly 80% of its neurons. Inside, its white matter branches like a tree, called the arbor vitae ('tree of life')."},
+brainstem:{n:"Brainstem",c:"#c47aa0",w:"The stalk that connects the brain to the spinal cord.",d:"Runs the automatic functions that keep you alive and carries every message between the brain and the body.",j:["Breathing, heart rate and blood pressure","Sleep and wakefulness","Swallowing, coughing, sneezing and vomiting reflexes","Home of 10 of the 12 cranial nerves"],x:"Can be life-threatening: breathing or heart problems, coma, or 'locked-in syndrome', where a person is awake and aware but almost completely paralysed.",f:"It has three parts: midbrain, pons and medulla. Switch to the inside view to explore each one."},
+corpus:{n:"Corpus callosum",c:"#e0a24f",w:"A thick, arched band of nerve fibres deep in the middle of the brain, joining the left and right hemispheres.",d:"The main bridge between your two brain halves, letting them share information instantly.",j:["Around 200 million nerve fibres","Coordinates both hands and both eyes","Merges the left and right halves of what you see and feel"],x:"When it is cut (a rare surgery for severe epilepsy), 'split-brain' effects can appear: a person may be unable to name an object held only in the left hand.",f:"Some people are born without one, and the brain often finds other routes to connect the two sides."},
+basal:{n:"Basal ganglia",c:"#7a8fd6",w:"Clusters of nerve cells deep within each hemisphere, beside the thalamus.",d:"Helps you start, stop and choose movements, and turns repeated actions into habits.",j:["Selecting which movements to make and blocking unwanted ones","Learning habits and routines","Reward and motivation, using the chemical dopamine"],x:"Linked to Parkinson's disease (tremor, stiffness, slowness) and Huntington's disease (uncontrolled movements).",f:"Well-practised skills, like tying shoelaces, shift onto the basal ganglia so you can do them on 'autopilot'."},
+thalamus:{n:"Thalamus",c:"#d4678a",w:"Two egg-shaped masses at the very centre of the brain, one in each hemisphere.",d:"The brain's relay station. Almost all sensory information passes through it on the way to the cortex.",j:["Relays sight, hearing, touch and taste to the cortex","Filters what reaches your attention","Helps control sleep, alertness and consciousness","Connects movement areas with the cortex"],x:"Numbness, unusual pain syndromes, memory problems, or changes in sleep and consciousness.",f:"Smell is the one sense that reaches the cortex first without passing through the thalamus."},
+hypothalamus:{n:"Hypothalamus",c:"#e5884f",w:"Just below the thalamus. It's about the size of an almond.",d:"Your body's thermostat and hormone control centre, linking the nervous system to the hormone system.",j:["Body temperature","Hunger and thirst","Your daily body clock and sleep cycle","Controls the pituitary gland","Triggers the fight-or-flight response"],x:"Problems with temperature control, appetite, weight, sleep and hormones.",f:"Its built-in clock (the suprachiasmatic nucleus) gets light signals straight from your eyes to keep your daily rhythm in time."},
+pituitary:{n:"Pituitary gland",c:"#b35c8c",w:"A pea-sized gland hanging below the hypothalamus on a thin stalk.",d:"The 'master gland'. It releases hormones that tell other glands across the body what to do.",j:["Growth hormone","Signals to the thyroid, adrenal glands, ovaries and testes","Prolactin for milk production","Releases oxytocin and ADH, which controls water balance"],x:"Tumours, usually benign, can disturb growth, thyroid function or fertility, and can press on the nearby optic nerves and affect vision.",f:"Although it's the size of a pea, it influences growth, metabolism, stress, and reproduction."},
+amygdala:{n:"Amygdala",c:"#d9524e",w:"An almond-shaped cluster deep in each temporal lobe, just in front of the hippocampus.",d:"Detects threats and gives emotional weight to experiences, especially fear.",j:["Fear and threat detection","Sets off fight-or-flight through the hypothalamus","Makes emotional memories stronger","Reading emotions in other people's faces"],x:"People with rare damage to both amygdalae may feel very little fear and struggle to recognise fear on others' faces.",f:"Its name comes from the Greek word for almond."},
+hippocampus:{n:"Hippocampus",c:"#3fa7b5",w:"A curved structure on the inner side of each temporal lobe.",d:"Turns new experiences into long-term memories and helps you build mental maps of places.",j:["Forming new memories of facts and events","Spatial memory and navigation","One of the few places where new neurons may keep forming in adults"],x:"Trouble forming new memories (amnesia). It's one of the first areas affected by Alzheimer's disease.",f:"Named after the Greek for seahorse because of its curled shape. A 2000 study found London taxi drivers had a larger rear hippocampus than non-drivers."},
+midbrain:{n:"Midbrain",c:"#cf8fb2",w:"The top section of the brainstem, just below the thalamus.",d:"Handles quick reflexes for vision and hearing and contains key dopamine-making cells.",j:["Eye movements and pupil reflexes","Turning toward sudden sounds or flashes","Substantia nigra: makes dopamine for smooth movement"],x:"Eye movement problems. Loss of the substantia nigra's cells is the main cause of Parkinson's disease.",f:"'Substantia nigra' means 'black substance': it is dark with a pigment called neuromelanin."},
+pons:{n:"Pons",c:"#b8689a",w:"The rounded bulge in the middle of the brainstem.",d:"A bridge carrying signals between the cerebrum and the cerebellum, and a helper for breathing and sleep.",j:["Relays messages to the cerebellum","Sets the rhythm of breathing","REM sleep and dreaming","Nerves for facial sensation, chewing, and some eye and face movements"],x:"Weakness, numbness and facial problems; severe damage can cause locked-in syndrome.",f:"'Pons' is Latin for bridge."},
+medulla:{n:"Medulla oblongata",c:"#9c5683",w:"The lowest part of the brainstem, where it joins the spinal cord.",d:"Controls the vital automatic functions you never have to think about.",j:["Heartbeat and blood pressure","Breathing","Swallowing, coughing, sneezing and vomiting","Where most movement fibres cross sides, so the left brain controls the right body"],x:"Often life-threatening, because it controls breathing and heart rate.",f:"The crossing point of the movement fibres is called the pyramidal decussation. It's why a stroke on one side of the brain affects the opposite side of the body."}
+};
+const OUT=["frontal","parietal","temporal","occipital","cerebellum","brainstem"];
+const IN=["corpus","basal","thalamus","hypothalamus","pituitary","amygdala","hippocampus","midbrain","pons","medulla","cerebellum"];
+const svg=document.getElementById('svg'),panel=document.getElementById('panel'),chips=document.getElementById('chips');
+const vOut=document.getElementById('vOut'),vIn=document.getElementById('vIn'),tOut=document.getElementById('tOut'),tIn=document.getElementById('tIn');
+let view='out',cur=null;
+const list=a=>'<ul class="jobs">'+a.map(t=>'<li>'+t+'</li>').join('')+'</ul>';
+function detail(id){const p=P[id];return `<div class="tag"><span class="dot" style="background:${p.c}"></span>${OUT.includes(id)&&id!=='cerebellum'?'Outer brain':IN.includes(id)&&id!=='cerebellum'?'Inner brain':'Back of the brain'}</div>
+<h2>${p.n}</h2><p class="where"><b>Where:</b> ${p.w}</p><p class="big">${p.d}</p>
+<h4>Main jobs</h4>${list(p.j)}<h4>If it's damaged</h4><p style="margin:0">${p.x}</p><div class="fact"><b>Did you know?</b> ${p.f}</div>`}
+function select(id){cur=id;svg.classList.add('has-sel');
+  svg.querySelectorAll('.pt').forEach(s=>s.classList.toggle('sel',s.dataset.id===id));
+  chips.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===id));
+  panel.innerHTML=detail(id)}
+function setView(v){view=v;const o=v==='out';vOut.toggleAttribute('hidden',!o);vIn.toggleAttribute('hidden',o);
+  tOut.setAttribute('aria-selected',o);tIn.setAttribute('aria-selected',!o);
+  const ids=o?OUT:IN;
+  chips.innerHTML=ids.map(id=>`<button data-id="${id}" aria-pressed="false"><span class="dot" style="background:${P[id].c}"></span>${P[id].n}</button>`).join('');
+  select(ids.includes(cur)?cur:ids[0])}
+svg.querySelectorAll('.pt').forEach(s=>{const id=s.dataset.id;s.setAttribute('tabindex','0');s.setAttribute('role','button');s.setAttribute('aria-label',P[id].n);
+  s.addEventListener('click',()=>select(id));
+  s.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select(id)}});
+  const t=document.createElementNS('http://www.w3.org/2000/svg','title');t.textContent=P[id].n;s.appendChild(t)});
+chips.addEventListener('click',e=>{const b=e.target.closest('button');if(b){select(b.dataset.id);if(innerWidth<860)panel.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})}});
+tOut.addEventListener('click',()=>setView('out'));tIn.addEventListener('click',()=>setView('in'));
+const card=id=>{const p=P[id];return `<div class="card"><h3><span class="dot" style="background:${p.c};width:14px;height:14px"></span>${p.n}</h3><p class="where">${p.w}</p><p>${p.d}</p><ul>${p.j.map(t=>'<li>'+t+'</li>').join('')}</ul><p><b>If damaged:</b> ${p.x}</p><p><b>Did you know?</b> ${p.f}</p></div>`};
+document.getElementById('gOut').innerHTML=OUT.map(card).join('');
+document.getElementById('gIn').innerHTML=IN.filter(i=>i!=='cerebellum').map(card).join('');
+setView('out');
+}
+</script>
+</body>
+</html>
